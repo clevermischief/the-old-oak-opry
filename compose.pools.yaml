@@ -1,0 +1,84 @@
+# Optional second profile. Use after compose.browser.yaml. No control of Docker is given to the trunk.
+services:
+  trunk:
+    depends_on:
+      browser-separate:
+        condition: service_healthy
+    environment:
+      OPRY_BROWSER_SOCKETS: default=/run/opry-view/browser.sock:${OPRY_BROWSER_STREAMS:-4},separate=/run/opry-view-separate/browser.sock:${OPRY_SEPARATE_STREAMS:-2}
+    volumes:
+      - socket-separate:/run/opry-view-separate:ro
+      - control-separate:/run/opry-gateways/separate:ro
+  browser-separate:
+    # No LAN, host or internet interface. Only the dedicated gateway resolves
+    # destinations, outside the browser's namespace and without the profile.
+    network_mode: none
+    depends_on:
+      web-access-separate:
+        condition: service_healthy
+    build:
+      context: .
+      dockerfile: browser/Dockerfile
+      target: stock-chrome
+    user: "1002:100"
+    init: true
+    stop_grace_period: 20s
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./browser/seccomp.json
+    tmpfs: [/tmp]
+    shm_size: 128m
+    pids_limit: 768
+    mem_limit: ${OPRY_BROWSER_MEMORY:-3g}
+    cpus: ${OPRY_BROWSER_CPUS:-4}
+    environment:
+      TZ: ${OPRY_TZ:-Etc/UTC}
+      OPRY_BROWSER: chrome
+      OPRY_BROWSER_DRIVER: desk
+      OPRY_WEB_GATEWAY: "1"
+    volumes:
+      - socket-separate:/run/opry-view
+      - profile-separate:/profile
+      - web-separate:/run/opry-web:ro
+    healthcheck:
+      test: ["CMD", "opry", "browser-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  web-access-separate:
+    build:
+      context: .
+      target: gateway
+    networks: [outbound-separate]
+    environment:
+      OPRY_WEB_POOL: separate
+      OPRY_WEB_HOSTS: ${OPRY_SEPARATE_HOSTS:-}
+      OPRY_WEB_MEDIA: ${OPRY_SEPARATE_MEDIA:-}
+      OPRY_WEB_SERVER: ${OPRY_BIND_IP}
+      OPRY_WEB_DENY: ${OPRY_WEB_DENY:-}
+      OPRY_HOME_NETWORKS: ${OPRY_HOME_NETWORKS}
+    read_only: true
+    user: "1002:100"
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 128m
+    volumes:
+      - web-separate:/run/opry-web
+      - control-separate:/run/opry-control
+    healthcheck:
+      test: ["CMD", "opry", "web-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+networks:
+  outbound-separate:
+volumes:
+  control-separate:
+  web-separate:
+  socket-separate:
+  profile-separate:

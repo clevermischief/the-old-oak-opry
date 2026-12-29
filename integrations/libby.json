@@ -1,0 +1,13 @@
+{
+  "name": "Libby",
+  "welcome": "https://libbyapp.com/",
+  "libraries": "https://libbyapp.com/interview/locate-library/search#searchForLibrary",
+  "loan_path": "/open/loan/",
+  "catalog": {
+    "cards": "/interview/configure/cards",
+    "loans": "/shelf/loans",
+    "journey_path": "/shelf/journey/",
+    "checkout_includes_recording": true,
+    "library_page": "/library"
+  }
+}

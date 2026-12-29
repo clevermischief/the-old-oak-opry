@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Opry</title>
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><h1>Settings</h1></header>
+<div id="notices" class="notices"></div>
+<main class="page">
+<section class="card" id="security" aria-labelledby="security-heading">
+  <h2 id="security-heading">Security &amp; privacy</h2>
+  <p class="hint" id="security-transport"></p>
+  <details>
+    <summary>Lost a phone or removing access?</summary>
+    <ol>
+      <li>End its session under <a href="#account-card">Signed-in devices</a>. Change a known PIN or password.</li>
+      <li data-require-cap="manage_users">Disable the account and review every <a href="#admin-accounts-card">group and browser assignment</a>.</li>
+      <li>End website sessions with the provider. Forget local data separately on each shared browser.</li>
+      <li data-require-cap="manage_apps">Review <a href="#apps-heading">connected apps</a>. Removing an app leaves previously issued speaker addresses working.</li>
+      <li>Review copied speaker addresses. Anyone with a copy on your home network can still use it until it is withdrawn.</li>
+    </ol>
+  </details>
+  <div data-require-cap="manage_integrations" id="website-data" class="stack">
+    <h3>Website sign-ins</h3>
+    <label>Household browser<select id="site-pool"></select></label>
+    <p id="site-access" class="hint"></p>
+    <div id="site-network" class="stack"></div>
+    <p class="hint">Manual keeps sign-ins until you take action or the site expires them. Signing out of Opry leaves them in place. Use a separate browser for sensitive accounts.</p>
+    <div id="site-list" class="stack"></div>
+    <p id="site-status" role="status" class="hint"></p>
+    <div class="actions"><button type="button" id="site-refresh">Refresh settings</button><a id="site-open" hidden>View browser</a></div>
+  </div>
+  <details data-require-cap="super_admin" id="issued-addresses" hidden>
+    <summary>Review speaker addresses</summary>
+    <p class="hint">Remove access to the account or app first. Anyone who can request new addresses could get the replacement. Opry cannot tell who has a copy or which presets use it.</p>
+    <label>Find a title or listener<input type="search" id="address-search" autocomplete="off"></label>
+    <div id="address-list" class="stack"></div>
+    <p id="address-result" class="hint" role="status"></p>
+    <button id="address-refresh" type="button">Refresh addresses</button>
+  </details>
+</section>
+
+<section class="card" aria-labelledby="appearance-heading">
+  <h2 id="appearance-heading">Appearance</h2>
+  <fieldset class="segmented" id="theme">
+    <legend class="visually-hidden">Light or dark</legend>
+    <label><input type="radio" name="theme" value="auto">Auto</label>
+    <label><input type="radio" name="theme" value="light">Light</label>
+    <label><input type="radio" name="theme" value="dark">Dark</label>
+  </fieldset>
+  <p class="hint">Auto follows this phone's own setting. The choice is kept on this phone only.</p>
+</section>
+
+<section class="card" data-require-cap="manage_integrations" aria-labelledby="browser-heading">
+  <h2 id="browser-heading">Household browser</h2>
+  <p class="hint">People who manage this browser share its tabs and website sign-ins. Check the website address before typing. Signing out of Opry leaves the browser signed in.</p>
+  <div class="browser-status" role="status" aria-live="polite" aria-atomic="true">
+    <span>Service <strong data-service>Checking…</strong></span>
+    <span>Window <strong data-window>Checking…</strong></span>
+  </div>
+  <div class="actions"><a class="button" href="/browser">View browser</a><button id="inspect" type="button">Check current page</button></div>
+  <p id="inspect-status" class="hint" role="status"></p>
+  <div id="result" class="stack" hidden><p id="observed"></p><p id="clock"></p></div>
+</section>
+
+<section class="card" data-require-cap="super_admin" aria-labelledby="streams-heading">
+  <h2 id="streams-heading">Browser streams</h2>
+  <label>Recordings the browser may play at once
+    <select id="streams-limit" disabled></select>
+  </label>
+  <p id="streams-use" class="hint view-status"></p>
+  <p id="streams-said" class="hint view-status" role="status">Loading…</p>
+  <p id="browser-memory" class="hint view-status"></p>
+  <p class="hint">Each recording plays in a tab of its own, and a tab closes after five minutes without sound unless a parent is using it. The most streams (<code>OPRY_BROWSER_STREAMS</code>) and the memory limit (<code>OPRY_BROWSER_MEMORY</code>) are set in the installation.</p>
+</section>
+
+<section class="card" id="remote-panel" aria-labelledby="remote-heading">
+  <h2 id="remote-heading">Remote control addresses</h2>
+  <p class="hint">Use the same address on each player to resume its last title within five minutes.</p>
+  <label>Stream address<input id="remote-url" type="text" placeholder="Loading…" readonly></label>
+  <div class="actions"><button type="button" id="copy-remote" class="primary">Copy address</button></div>
+  <div class="actions" id="remote-tracks"></div>
+  <div id="command-address" hidden><label><span id="command-label">Control track address</span><input id="command-url" type="text" readonly></label></div>
+  <p class="hint" role="status" id="remote-status"></p>
+  <details><summary>How the control tracks behave</summary>
+    <p class="hint">Reconnecting to the same track continues playback. To use the command again, first play the title, Resume or a different control track. For an exact time, open a book's player controls in Collection and choose Go to time.</p>
+  </details>
+</section>
+
+<section class="card" aria-labelledby="speakers-heading">
+  <h2 id="speakers-heading">Speakers and sound quality</h2>
+  <p id="speakers-said" class="hint" role="status">Every speaker gets MP3 at 128 kbit/s until it is checked.</p>
+  <div class="actions"><a class="button" href="/speakers">Speakers</a></div>
+  <p class="hint">Name your speakers, and run a sound check to find the best format each one plays, up to lossless.</p>
+</section>
+
+<section class="card" data-require-cap="manage_apps" aria-labelledby="apps-heading">
+  <h2 id="apps-heading">Connected apps</h2>
+  <p class="hint">An app can read the sources you choose and get playback addresses. You can also let it see or control playback, copy available files, or report listening progress to your server. These switches start off.</p>
+  <p class="hint">Removing an app cancels its key. Addresses it already received still work.</p>
+  <div id="apps" class="stack" aria-live="polite"><p class="quiet">Loading…</p></div>
+  <div class="actions"><button id="app-add" type="button" disabled>Add an app</button></div>
+  <form id="app-form" class="stack" hidden>
+    <label>What to call it<input id="app-label" type="text" maxlength="80" autocomplete="off" required></label>
+    <fieldset class="choices" id="app-sources"></fieldset>
+    <div class="pair"><button id="app-cancel" type="button">Cancel</button><button class="primary" type="submit">Add</button></div>
+  </form>
+  <div id="app-made" class="stack" hidden>
+    <label>Its key, shown this once<input id="app-key" type="text" readonly></label>
+    <div class="actions"><button type="button" id="app-copy" class="primary">Copy key</button><button type="button" id="app-done">Done</button></div>
+    <p id="app-where" class="hint"></p>
+  </div>
+  <div id="app-confirm" class="confirm" role="group" hidden>
+    <p id="app-question"></p>
+    <div class="pair"><button id="app-keep" type="button">Leave it</button><button id="app-sure" class="danger-fill" type="button">Remove</button></div>
+  </div>
+  <p id="apps-said" class="hint" role="status"></p>
+</section>
+
+<section class="stack" data-require-cap="super_admin" aria-labelledby="sources-heading">
+  <div class="card-top"><h2 id="sources-heading" class="label">Test tone and other sources</h2><button id="add" class="plain" type="button">Add a source</button></div>
+  <div id="sources" class="stack" aria-live="polite"><p class="quiet">Loading…</p></div>
+</section>
+
+<section class="card" data-require-cap="super_admin" aria-labelledby="history-heading">
+  <h2 id="history-heading">Activity history</h2>
+  <label>Keep who listened, and when, for
+    <select id="history-days" disabled>
+      <option value="0">No history</option>
+      <option value="7">7 days</option>
+      <option value="30">30 days</option>
+      <option value="90">90 days</option>
+      <option value="365">A year</option>
+    </select>
+  </label>
+  <div id="history-confirm" class="confirm" role="group" hidden>
+    <p id="history-question"></p>
+    <div class="pair"><button id="history-keep" type="button">Leave it</button><button id="history-sure" class="danger-fill" type="button">Forget them</button></div>
+  </div>
+  <p id="history" class="hint" role="status">Loading…</p>
+  <p class="hint">Who is listening now is always shown on Activity; that is not history.</p>
+</section>
+
+<section class="card" data-require-cap="super_admin" aria-labelledby="direct-sync-heading">
+  <h2 id="direct-sync-heading">Personal server auto-sync</h2>
+  <label>Automatically refresh connected Audiobookshelf and Subsonic libraries
+    <select id="direct-sync-minutes" disabled>
+      <option value="0">Off (manual sync only)</option>
+      <option value="15">Every 15 minutes</option>
+      <option value="30">Every 30 minutes</option>
+      <option value="60">Every hour</option>
+      <option value="360">Every 6 hours</option>
+      <option value="1440">Once a day</option>
+    </select>
+  </label>
+  <p id="direct-sync-said" class="hint" role="status">Loading…</p>
+  <p class="hint">Updates books, music, covers, tags, and genres in the background without interrupting playback.</p>
+</section>
+
+<section class="card" id="stats-card" data-require-cap="view_stats" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">System usage</h2>
+  <p class="hint">View 24-hour, 7-day, and 30-day peak, median, and P95 usage for streams, bandwidth, memory, and HTTP health.</p>
+  <div class="actions"><a class="button" href="/stats">Open system usage</a></div>
+</section>
+
+<section class="card" id="account-card" aria-labelledby="account-heading" hidden>
+  <h2 id="account-heading">Your account</h2>
+  <p id="account-summary" class="hint"></p>
+  <div class="actions"><button id="account-logout" type="button">Sign out</button></div>
+  <details>
+    <summary>Change PIN or password</summary>
+    <form id="credential-form" method="post" inert class="stack">
+      <label for="cred-current">Current PIN or password</label>
+      <input id="cred-current" type="password" autocomplete="current-password">
+      <label for="cred-kind">New sign-in method</label>
+      <select id="cred-kind">
+        <option value="password">Password (8+ characters)</option>
+        <option value="pin">PIN (4–12 digits)</option>
+        <option value="none">No password (Library-only on LAN)</option>
+      </select>
+      <div id="cred-secret-wrap" class="stack">
+        <label for="cred-new">New PIN or password</label>
+        <input id="cred-new" type="password" autocomplete="new-password" required>
+        <label for="cred-confirm">Confirm new PIN or password</label>
+        <input id="cred-confirm" type="password" autocomplete="new-password" required>
+      </div>
+      <div class="actions"><button class="primary" type="submit">Update credential</button></div>
+    </form>
+  </details>
+  <details>
+    <summary>Signed-in devices</summary>
+    <div id="sessions-list" class="stack"><p class="hint">Loading…</p></div>
+  </details>
+  <details id="passkey-box" hidden>
+    <summary>Passkeys for this account</summary>
+    <p class="hint" id="passkey-info"></p>
+    <form method="post" class="stack" id="passkey-form" hidden inert>
+      <label>Current password<input type="password" id="passkey-secret" autocomplete="current-password" required></label>
+      <button type="submit" id="passkey-button">Add two passkeys</button>
+    </form>
+    <p class="hint" id="passkey-result" role="status"></p>
+  </details>
+  <p id="account-status" class="hint" role="status"></p>
+</section>
+
+<section class="card" id="admin-accounts-card" data-require-cap="manage_users" aria-labelledby="accounts-admin-heading" hidden>
+  <h2 id="accounts-admin-heading">Household accounts &amp; groups</h2>
+  <div id="users-list" class="stack"><p class="hint">Loading…</p></div>
+  <template id="edit-account">
+    <form method="post" class="stack account-editor">
+      <h3></h3>
+      <label>Display name<input name="display" type="text" autocomplete="off"></label>
+      <fieldset class="stack"><legend>Group access</legend></fieldset>
+      <label>Sign-in method
+        <select name="kind">
+          <option value="">Keep current sign-in</option>
+          <option value="password">Set a new password</option>
+          <option value="pin">Set a new PIN</option>
+        </select>
+      </label>
+      <div class="stack" hidden>
+        <label>New PIN or password<input name="secret" type="password" autocomplete="new-password"></label>
+        <label>Confirm PIN or password<input name="confirmation" type="password" autocomplete="new-password"></label>
+      </div>
+      <label class="choice"><input name="disabledAccount" type="checkbox">Disable this account</label>
+      <p class="hint">Changing sign-in or disabling the account signs it out on every device.</p>
+      <p class="hint" role="status"></p>
+      <div class="actions">
+        <button type="button" class="plain">Cancel</button>
+        <button type="submit" class="primary">Save changes</button>
+      </div>
+    </form>
+  </template>
+  <details>
+    <summary>Add an account</summary>
+    <form id="add-user-form" method="post" inert class="stack">
+      <label for="new-user-username">Username</label>
+      <input id="new-user-username" type="text" autocomplete="off" autocapitalize="none" required>
+      <label for="new-user-display">Display name</label>
+      <input id="new-user-display" type="text" autocomplete="off">
+      <label for="new-user-email">Email (optional)</label>
+      <input id="new-user-email" type="email" autocomplete="off">
+      <label for="new-user-group">Group</label>
+      <select id="new-user-group"></select>
+      <label for="new-user-role">Role</label>
+      <p class="hint">Start with Library. Integrations managers and group admins can operate websites already signed in on their group's browsers.</p>
+      <select id="new-user-role">
+        <option value="library">Library (listen &amp; media controls)</option>
+        <option value="integrations">Integrations (browser &amp; sync)</option>
+        <option value="group_admin">Group admin (manage group accounts)</option>
+      </select>
+      <label id="new-user-super-wrap"><input id="new-user-super" type="checkbox"> Super admin (all groups &amp; system settings)</label>
+      <label for="new-user-kind">Sign-in method</label>
+      <select id="new-user-kind">
+        <option value="pin">PIN (4–12 digits)</option>
+        <option value="password">Password (8+ characters)</option>
+        <option value="none">No password (Library-only on LAN)</option>
+      </select>
+      <div id="new-user-secret-wrap" class="stack">
+        <label for="new-user-secret">PIN or password</label>
+        <input id="new-user-secret" type="password" autocomplete="new-password" inputmode="numeric" required>
+        <label for="new-user-confirm">Confirm PIN or password</label>
+        <input id="new-user-confirm" type="password" autocomplete="new-password" inputmode="numeric" required>
+      </div>
+      <div class="actions"><button class="primary" type="submit">Add account</button></div>
+    </form>
+  </details>
+  <div id="groups-admin-section" class="stack" hidden>
+    <h3>Groups</h3>
+    <div id="groups-list" class="stack"></div>
+    <form id="add-group-form" class="stack">
+      <label for="new-group-name">New group name</label>
+      <input id="new-group-name" type="text" autocomplete="off" required>
+      <div class="actions"><button type="submit">Create group</button></div>
+    </form>
+  </div>
+  <p id="admin-accounts-status" class="hint" role="status"></p>
+</section>
+
+<section class="card" aria-labelledby="about-heading">
+  <h2 id="about-heading">About</h2>
+  <p id="about" class="hint">Loading…</p>
+  <p id="sign-in" class="hint"></p>
+</section>
+
+</main>
+<p id="status" class="toast" role="status"></p>
+<nav class="tabs" aria-label="Opry">
+  <a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#books"/></svg>Collection</a>
+  <a href="/integrations"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plug"/></svg>Integrations</a>
+  <a href="/activity"><svg class="icon" aria-hidden="true"><use href="/icons.svg#activity"/></svg>Activity</a>
+  <a href="/settings" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg>Settings</a>
+</nav>
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+<template id="icon-copy"><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg></template>
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/accounts.js"></script>
+<script type="module" src="/browser-status.js"></script>
+<script type="module" src="/settings.js"></script>
+<script type="module" src="/site-data.js"></script>
+<script type="module" src="/apps.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

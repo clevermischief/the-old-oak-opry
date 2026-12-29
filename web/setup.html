@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First-run setup · Opry</title>
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><h1>Create household admin</h1></header>
+<div id="notices" class="notices"></div>
+<main class="page">
+
+<div class="brand-plate" aria-hidden="true">
+  <img src="/icon-192.png" alt="" width="56" height="56" class="brand-mark">
+  <span class="brand-plate-text">
+    <span class="brand-over">The Old Oak</span>
+    <span class="brand-name">OPRY</span>
+  </span>
+</div>
+
+<section class="card" aria-labelledby="setup-heading">
+  <h2 id="setup-heading">First-run super admin account</h2>
+  <p id="setup-intro" class="hint">Create the first super admin account for your household. Once created, this page locks permanently.</p>
+  <form id="setup-form" method="post" inert class="stack">
+    <div id="setup-token-wrap" class="stack" hidden>
+      <label for="setup-token">One-time setup token</label>
+      <input id="setup-token" name="token" type="text" autocomplete="off" spellcheck="false">
+    </div>
+
+    <label for="setup-username">Username</label>
+    <input id="setup-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+
+    <label for="setup-display">Display name</label>
+    <input id="setup-display" name="display_name" type="text" autocomplete="name">
+
+    <label for="setup-email">Email (optional, for future SSO linking)</label>
+    <input id="setup-email" name="email" type="email" autocomplete="email">
+
+    <label for="setup-kind">Sign-in method</label>
+    <select id="setup-kind" name="credential_kind">
+      <option value="password" selected>Password (recommended, 8+ characters)</option>
+      <option value="pin">PIN (4–12 digits, private LAN only)</option>
+    </select>
+    <p id="pin-nudge" class="hint" hidden>A full password is recommended for super admin accounts and is required if OPRY_ENV=production.</p>
+
+    <label for="setup-secret">Password or PIN</label>
+    <input id="setup-secret" name="secret" type="password" autocomplete="new-password" required>
+
+    <label for="setup-confirm">Confirm password or PIN</label>
+    <input id="setup-confirm" name="confirm" type="password" autocomplete="new-password" required>
+    <label for="setup-history">Activity history</label>
+    <select id="setup-history">
+      <option value="keep">Keep current setting</option>
+      <option value="none">No history</option>
+    </select>
+    <p class="hint">No history removes finished visits, including earlier ones. People with access can still see what is playing now. Connected apps with permission may see playback. Websites and media servers keep their own records. System metrics are separate.</p>
+
+    <div class="actions">
+      <button id="setup-submit" class="primary" type="submit">Create admin account</button>
+    </div>
+  </form>
+  <p id="setup-error" class="notice bad" role="alert" hidden></p>
+</section>
+
+</main>
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/setup.js"></script>
+</body>
+</html>

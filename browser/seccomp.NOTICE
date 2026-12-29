@@ -1,0 +1,10 @@
+Playwright
+Copyright (c) Microsoft Corporation
+
+This software contains code derived from the Puppeteer project (https://github.com/puppeteer/puppeteer),
+available under the Apache 2.0 license (https://github.com/puppeteer/puppeteer/blob/master/LICENSE).
+
+Opry adapted the Playwright v1.62.1 Docker seccomp profile. Opry added chroot
+to the rule allowing Chromium to set up its sandbox with container capabilities
+dropped and updated the rule's comment.
+https://github.com/microsoft/playwright/blob/v1.62.1/utils/docker/seccomp_profile.json

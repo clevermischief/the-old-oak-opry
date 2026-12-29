@@ -1,0 +1,5 @@
+# Add to compose.yaml to drive the browser through its display instead of the control pipe.
+services:
+  browser:
+    environment:
+      OPRY_BROWSER_DRIVER: desk

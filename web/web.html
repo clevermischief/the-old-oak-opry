@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web · Opry</title>
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><a class="back" href="/integrations" aria-label="Back to Integrations"><svg class="icon" aria-hidden="true"><use href="/icons.svg#back"/></svg></a><h1>Web</h1><span class="integration-art glyph" aria-hidden="true"><svg class="icon"><use href="/icons.svg#globe"/></svg></span></header>
+<div id="notices" class="notices"></div>
+<main class="page">
+
+<section class="card" aria-labelledby="own-heading">
+  <h2 id="own-heading">Open an address</h2>
+  <form id="open-address" method="post" inert class="row" autocomplete="off">
+    <input id="address" class="grow" type="text" inputmode="url" enterkeyhint="go" aria-label="Page address" placeholder="example.com" required autocapitalize="none" autocorrect="off" spellcheck="false">
+    <button>Open</button>
+  </form>
+  <p class="hint">For a site with no integration: open its address in the household browser, sign in there and press play. Whatever it plays is heard on the addresses below.</p>
+  <p class="error" id="open-error" role="alert"></p>
+</section>
+
+<section class="stack" aria-labelledby="browser-heading">
+  <h2 id="browser-heading" class="label">Household browser</h2>
+  <div id="browser-sources" class="stack" aria-live="polite"><p class="quiet">Loading…</p></div>
+</section>
+
+</main>
+<p id="status" class="toast" role="status"></p>
+<nav class="tabs" aria-label="Opry">
+  <a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#books"/></svg>Collection</a>
+  <a href="/integrations" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plug"/></svg>Integrations</a>
+  <a href="/activity"><svg class="icon" aria-hidden="true"><use href="/icons.svg#activity"/></svg>Activity</a>
+  <a href="/settings"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg>Settings</a>
+</nav>
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+<template id="icon-copy"><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg></template>
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/web.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

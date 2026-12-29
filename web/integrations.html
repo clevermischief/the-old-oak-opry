@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrations · Opry</title>
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><h1>Integrations</h1></header>
+<div id="notices" class="notices"></div>
+<main class="page">
+<section class="card" id="pool-card" hidden>
+  <label>Household browser<select id="integration-pool"></select></label>
+  <p class="hint">Each browser keeps separate accounts, sign-ins and speaker addresses. Select one before setting up an integration. Changing the view leaves existing accounts in place.</p>
+    <details>
+      <summary>Move a sign-in to a separate browser</summary>
+      <ol>
+        <li>Stop playback and wait for sync to finish. Check which groups can use both browsers.</li>
+        <li>Select the destination above. For sensitive accounts use a dedicated browser with limited website access. Sign in again and sync.</li>
+        <li>Check each title, edition and playback position. Keep the original setup if any match is uncertain. Update each speaker preset using the destination's addresses.</li>
+        <li>Check playback. Only then return to the original browser to replace old addresses or forget that website under Security &amp; privacy.</li>
+      </ol>
+    </details>
+  <a id="pool-privacy" href="/settings#security">Security &amp; privacy</a>
+</section>
+
+<section class="stack" aria-labelledby="available-heading">
+  <h2 id="available-heading" class="label">Available</h2>
+  <ul id="available" class="list" aria-live="polite"><li class="quiet">Loading…</li></ul>
+  <p class="hint">Connect a media server directly or sign in to a website through the household browser. Web opens other sites.</p>
+</section>
+
+  <section id="book-page-checks" class="card" hidden>
+    <h2>Audiobook pages</h2>
+    <ul id="book-page-issues" class="list" hidden></ul>
+    <button type="button" id="check-pages">Check audiobook pages</button>
+    <p id="check-result" class="hint" role="status"></p>
+  </section>
+  <details id="versions" class="card">
+    <summary>Integration versions</summary>
+    <p id="integration-set" class="hint">Version information is unavailable.</p>
+    <ul id="integration-revisions"></ul>
+  </details>
+  <details id="own-file" class="card"><summary>Add an integration of your own</summary>
+  <p class="hint">For a library site Opry does not ship an integration for. It takes a small definition file.</p>
+  <label>Integration file<input id="file" type="file" accept=".json,application/json"></label>
+  <div class="actions"><button type="button" id="save" disabled>Install integration</button></div>
+  <p id="own-note" class="hint" role="status"></p>
+</details>
+
+</main>
+<p id="status" class="toast" role="status"></p>
+<nav class="tabs" aria-label="Opry">
+  <a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#books"/></svg>Collection</a>
+  <a href="/integrations" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plug"/></svg>Integrations</a>
+  <a href="/activity"><svg class="icon" aria-hidden="true"><use href="/icons.svg#activity"/></svg>Activity</a>
+  <a href="/settings"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg>Settings</a>
+</nav>
+
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/integrations.js"></script>
+</body>
+</html>

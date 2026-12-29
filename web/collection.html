@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collection · Opry</title>
+<meta name="description" content="The Old Oak Opry: sound in the house, as a stream address any speaker can play.">
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><h1>Collection</h1></header>
+<div id="notices" class="notices"></div>
+<main class="page wide">
+<section id="listening-sessions" class="card" aria-labelledby="listening-heading" hidden>
+  <h2 id="listening-heading">Listening sessions</h2>
+  <div id="session-controls" class="actions"></div>
+</section>
+<p class="notice" id="catalog-issue" role="status" hidden></p>
+<div id="signed-out" class="stack" role="status" hidden></div>
+<p class="notice bad" id="collection-error" role="alert" hidden></p>
+<p id="collection-loading" class="quiet" role="status">Loading…</p>
+<div id="empty" class="empty" hidden>
+  <p>No audiobooks yet.</p>
+  <p class="quiet">Set up an integration and sync it. Its audiobooks appear here.</p>
+  <a class="button primary" href="/integrations">Open Integrations</a>
+</div>
+<section id="shelf" class="stack" aria-labelledby="loans-heading" hidden>
+  <h2 id="loans-heading" class="visually-hidden">Titles</h2>
+  <label class="search"><span class="visually-hidden">Search the collection</span><input id="search" type="search" placeholder="Search title, author or narrator"></label>
+  <div id="kinds" class="segmented two" role="group" aria-label="Kind"></div>
+  <div class="shelf-line">
+    <p id="matches" class="quiet" role="status"></p>
+    <button id="clear" class="plain" type="button" hidden>Clear search and filters</button>
+    <button id="filter" class="plain" type="button" aria-haspopup="dialog">Filter</button>
+    <label id="sort-line" class="shelf-sort"><span class="visually-hidden">Sort by</span><select id="sort"><option value="title">Title A to Z</option><option value="added">Recently added</option><option value="author">Author A to Z</option><option value="shortest">Shortest first</option><option value="longest">Longest first</option></select></label>
+  </div>
+  <div id="filtered" class="chips" role="group" aria-label="Filters in use" hidden></div>
+  <button id="elsewhere" type="button" hidden></button>
+  <section id="on-loan" class="stack" aria-labelledby="on-loan-heading" hidden>
+    <div class="card-top"><h2 id="on-loan-heading">On loan</h2><p id="checked" class="hint"></p></div>
+    <ul id="loans" class="shelf"></ul>
+  </section>
+  <h2 id="rest-heading" hidden>Everything else</h2>
+  <ul id="titles" class="shelf"></ul>
+</section>
+</main>
+<div id="dock" class="dock" hidden>
+  <button id="dock-open" class="dock-open" type="button" aria-haspopup="dialog"><span id="dock-title" class="dock-title"></span><span id="dock-position" class="dock-position"></span></button>
+  <button id="dock-transport" class="primary" type="button" disabled>Play</button>
+</div>
+<dialog id="filter-sheet" class="sheet" aria-labelledby="filter-title">
+  <div class="sheet-body">
+    <div class="sheet-head"><h2 id="filter-title">Filter</h2><button id="filter-reset" class="plain" type="button">Clear all</button></div>
+    <div id="filter-groups" class="stack"></div>
+    <button id="filter-done" class="primary" type="button">Done</button>
+  </div>
+</dialog>
+<dialog id="edition-sheet" class="sheet" aria-labelledby="edition-title">
+  <div class="sheet-body">
+    <div class="sheet-head"><h2 id="edition-title"></h2><button id="edition-done" type="button">Done</button></div>
+    <p>Choose a recording and source.</p>
+    <div id="edition-options" class="stack"></div>
+  </div>
+</dialog>
+<dialog id="player-sheet" class="sheet" aria-labelledby="now-listening">
+  <div class="sheet-body">
+    <div class="sheet-head"><h2 id="now-listening"></h2><button id="player-done" type="button">Done</button></div>
+    <div class="book-head"><div id="book-art"></div><div class="book-facts"><p id="now-author"></p><div id="book-facts" class="book-facts hint"></div></div></div>
+    <div class="row"><button id="listen-here" class="primary" type="button">Listen on this device</button><button id="stop-listening" type="button" hidden>Close player</button></div>
+    <p id="play-state" class="hint" role="status"></p>
+    <div class="position">
+      <p id="chapter-name" class="chapter-name"></p>
+      <progress id="progress" class="progress" max="1" value="0" aria-label="Position"></progress>
+      <div class="times"><span id="time-now"></span><span id="time-end"></span></div>
+      <p id="book-position" class="hint"></p>
+    </div>
+    <div class="transport">
+      <span id="seek-panel" class="contents" hidden><button id="back-thirty" class="t-back">−30 s</button><button id="ahead-thirty" class="t-ahead">+30 s</button></span>
+      <button id="transport" class="t-play" disabled>Play</button>
+    </div>
+    <div id="chapter-navigation" class="pair" hidden><button id="previous-chapter">Previous chapter</button><button id="next-chapter">Next chapter</button></div>
+    <div id="music-controls" class="row" hidden>
+      <button id="music-previous" type="button">Previous track</button><button id="music-next" type="button">Next track</button>
+      <button id="music-shuffle" type="button" hidden>Shuffle</button><button id="music-repeat" type="button" hidden>Repeat</button>
+    </div>
+    <p class="error" id="player-said" role="alert"></p>
+    <p class="quiet" role="status" id="seek-status"></p>
+    <div id="speed-panel" class="stack" hidden><div class="row"><button id="speed-options" type="button" aria-expanded="false" aria-controls="speed-form">Speed</button></div>
+      <form id="speed-form" hidden><label>Playback speed<select id="speed-value"></select></label></form>
+      <p id="speed-status" class="quiet" role="status"></p></div>
+    <details id="time-panel"><summary>Go to time</summary>
+      <form id="seek-form" class="stack"><label>Count time from<select id="seek-from"><option value="book">Start of book</option></select></label>
+        <label>Elapsed time (m:ss or h:mm:ss)<input id="seek-time" type="text" placeholder="4:13" autocomplete="off" inputmode="numeric" required></label>
+        <p class="hint" id="seek-range"></p><div class="row"><button id="seek-go" class="primary" disabled>Go</button><button id="copy-seek" type="submit">Copy seek address</button></div>
+        <input id="seek-url" type="text" readonly hidden aria-label="Seek address">
+        <p class="hint">The address seeks in the speaker’s selected book. Reconnecting continues playback. Play the title, Resume or another seek track to use the same jump again.</p></form></details>
+    <details id="contents-panel"><summary id="contents-heading">Table of contents</summary>
+      <div class="stack"><div class="row"><button id="read-contents">Read contents</button></div>
+      <p id="contents-status" class="quiet" role="status"></p><ol id="chapter-list" class="chapters"></ol></div></details>
+    <details id="about-panel" hidden><summary>About this book</summary><div id="book-description" class="stack"></div></details>
+    <p id="book-metadata-status" class="hint" role="status"></p>
+    <p id="book-page-warning" class="notice" role="status" hidden></p>
+    <details id="copies-panel"><summary id="copies-summary">Stream address</summary>
+      <div class="stack"><div id="book-copies" class="stack hint"></div>
+      <div class="address"><code id="book-address"></code></div>
+      <p id="book-checked" class="hint" hidden></p>
+      <div class="row"><button id="copy-address" type="button">Copy address</button><button id="read-details" type="button">Read book details</button></div>
+      <p id="book-said" class="hint" role="status"></p></div></details>
+    <div class="row"><a id="title-browser" class="button plain" href="/browser">View browser</a></div>
+  </div>
+</dialog>
+<audio id="player" preload="none"></audio>
+<p id="status" class="toast" role="status"></p>
+<nav class="tabs" aria-label="Opry">
+  <a href="/" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#books"/></svg>Collection</a>
+  <a href="/integrations"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plug"/></svg>Integrations</a>
+  <a href="/activity"><svg class="icon" aria-hidden="true"><use href="/icons.svg#activity"/></svg>Activity</a>
+  <a href="/settings"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg>Settings</a>
+</nav>
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/collection.js"></script>
+</body>
+</html>

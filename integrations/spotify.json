@@ -1,0 +1,49 @@
+{
+  "name": "Spotify",
+  "welcome": "https://open.spotify.com/",
+  "site_domain": "spotify.com",
+  "grid": "Your Library",
+  "subtitle_prefix": "listrow-subtitle-spotify:",
+  "book_uri_prefix": "show:",
+  "book_path": "/show/",
+  "book_label": "Audiobook",
+  "player_bar": "Now playing bar",
+  "device_playing_prefix": "Playing on ",
+  "full_access": "Included in Premium",
+  "options_prefix": "More options for ",
+  "chapter_path": "/episode/",
+  "author_path": "/author/",
+  "narrator_prefix": "Narrated By ",
+  "cover_label": "View audiobook cover",
+  "more_chapters": "Load more chapters",
+  "description_more": "… Show more",
+  "description_less": "Show less",
+  "speed_prefix": "Speed ",
+  "skip_back": "Skip back 15 seconds",
+  "skip_forward": "Skip forward 15 seconds",
+  "previous": "Previous",
+  "next": "Next",
+  "library_cards": {
+    "subtitle_prefix": "card-subtitle-spotify:",
+    "filters": ["Playlists", "Albums", "Audiobooks"],
+    "empty_overlay": "floating-ui-popover-layer"
+  },
+  "music": {
+    "album": "Album", "playlist": "Playlist",
+    "album_labels": ["Single", "EP", "Compilation"],
+    "track_path": "/track/", "artist_path": "/artist/",
+    "episode_subtitle": "listrow-subtitle-book-spotify:episode:",
+    "now_playing_prefix": "Now playing: ",
+    "shuffle": {
+      "Enable Shuffle": "off",
+      "Disable Shuffle": "on",
+      "Enable Smart Shuffle": "on",
+      "Disable Smart Shuffle": "smart"
+    },
+    "repeat": {
+      "Enable repeat": "off",
+      "Enable repeat one": "collection",
+      "Disable repeat": "track"
+    }
+  }
+}

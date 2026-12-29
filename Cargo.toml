@@ -1,0 +1,87 @@
+[package]
+name = "opry"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+license = "MIT"
+description = "The Old Oak Opry: a home audio bridge"
+
+[[bin]]
+name = "opry"
+path = "src/main.rs"
+
+[features]
+# Only disposable HTTP comparison fixtures build with --no-default-features.
+default = ["webrtc"]
+webrtc = ["dep:tower"]
+
+# Every dependency is pinned exactly; Cargo.lock pins the rest of the tree.
+[dependencies]
+# Dispatch peer requests through the same authenticated router as other browser operations.
+tower = { version = "=0.5.3", default-features = false, features = ["util"], optional = true }
+# Password and PIN hashing (Argon2id PHC format).
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "getrandom", "password-hash"] }
+axum = { version = "=0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+bytes = "=1.12.1"
+# Native front door. Use system crypto, with no bundled C provider.
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["tls12"] }
+rustls = { version = "=0.23.49", default-features = false, features = ["std", "tls12"] }
+# Validate certificate dates and prove key possession before opening any socket.
+x509-cert = { version = "=0.3.2", default-features = false, features = ["std"] }
+rustls-webpki = { version = "=0.103.17", default-features = false, features = ["std"] }
+# Authenticated library requests and range reads use one TLS client with redirects disabled.
+reqwest = { version = "=0.13.5", default-features = false, features = ["native-tls", "json", "stream"] }
+futures-util = { version = "=0.3.34", default-features = false, features = ["std"] }
+getrandom = "=0.4.3"
+http-body-util = "=0.1.5"
+hyper-util = { version = "=0.1.21", default-features = false, features = ["client-legacy", "http1", "tokio"] }
+# Structured local SQLite persistence for users, groups, sessions, speaker grants, activity and metrics.
+rusqlite = { version = "=0.44.0", default-features = false, features = ["bundled", "backup"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+# SHA-256 hashing for opaque session tokens stored at rest.
+sha2 = { version = "=0.11.3", default-features = false, features = ["alloc"] }
+subtle = "=2.6.1"
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "process", "signal"] }
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["std", "fmt", "ansi"] }
+# Server-side WebAuthn verification. Opry never implements signature or authenticator parsing.
+webauthn-rs = { version = "=0.6.3", default-features = false }
+
+# The display-driven browser agent runs only on Linux.
+# x11rb speaks the display's own protocol: pictures, and keyboard and mouse input.
+# zbus speaks the session bus: the accessibility interface a screen reader uses.
+[target.'cfg(unix)'.dependencies]
+# Decode the final HTTPS path segment from the browser's download receipt.
+percent-encoding = "=2.3.2"
+x11rb = { version = "=0.14.0", default-features = false, features = ["xtest"] }
+zbus = { version = "=6.9.0", default-features = false, features = ["tokio"] }
+
+rustls-openssl = "=0.4.2"
+
+[target.'cfg(windows)'.dependencies]
+rustls-cng-crypto = "=0.1.2"
+
+[dev-dependencies]
+tokio = { version = "=1.54.1", features = ["test-util"] }
+tower = { version = "=0.5.3", default-features = false, features = ["util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+too_many_lines = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

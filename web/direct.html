@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audiobookshelf · Opry</title>
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><a class="back" href="/integrations" aria-label="Back to Integrations"><svg class="icon" aria-hidden="true"><use href="/icons.svg#back"/></svg></a><h1>Audiobookshelf</h1><span class="integration-art glyph" aria-hidden="true"><svg class="icon"><use href="/icons.svg#globe"/></svg></span></header>
+<div id="notices" class="notices"></div>
+<main class="page">
+<section class="card"><h2>Connect a listener</h2>
+<p>In your server’s admin settings, open Users → API Keys and create a key for the person who will listen. To replace a key, reconnect the same account.</p>
+<form id="connect" method="post" inert class="stack"><label>Server address<input name="server" type="url" required placeholder="https://books.home"></label>
+<label>Account API key<input name="key" type="password" required autocomplete="off"></label>
+<label>Listener name<input name="label" type="text" maxlength="80"></label><button id="submit">Verify account</button></form></section>
+<section class="card"><h2>Connected listeners</h2>
+<p>A book added on the server is listed for each listener once their books are synced. Sync everyone to keep the lists alike.</p>
+<button id="sync-every" type="button" hidden>Sync every listener</button>
+<div id="accounts" class="stack"></div></section>
+<section class="card"><h2>Usual listener</h2><label>For unassigned speakers<select id="default"></select></label></section>
+<a href="/" class="button">Open Collection</a></main>
+<p id="status" class="toast" role="status"></p>
+<nav class="tabs" aria-label="Opry">
+  <a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#books"/></svg>Collection</a>
+  <a href="/integrations" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plug"/></svg>Integrations</a>
+  <a href="/activity"><svg class="icon" aria-hidden="true"><use href="/icons.svg#activity"/></svg>Activity</a>
+  <a href="/settings"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg>Settings</a>
+</nav>
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+<template id="icon-copy"><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg></template>
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/direct.js"></script>
+</body>
+</html>

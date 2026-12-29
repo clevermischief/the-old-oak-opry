@@ -1,0 +1,18 @@
+# Combine with compose.yaml for a local integration trial with persistent loans.
+services:
+  browser:
+    image: opry-browser:${OPRY_CATALOG_TAG:-catalog-local}
+    environment:
+      OPRY_BROWSER_DRIVER: ${OPRY_BROWSER_DRIVER:-desk}
+  trunk:
+    image: opry:${OPRY_CATALOG_TAG:-catalog-local}
+    environment:
+      OPRY_LIBRARY_PRESET: ${OPRY_LIBRARY_PRESET:-}
+      OPRY_DATA_DIR: /var/tmp/opry
+    volumes:
+      - library-data:/var/tmp
+volumes:
+  # The original catalog install kept its Chrome sign-in in this project's "profile" volume.
+  profile:
+    name: ${OPRY_BROWSER_PROFILE_VOLUME:-${COMPOSE_PROJECT_NAME}_${OPRY_BROWSER:+${OPRY_BROWSER:-chrome}-}profile}
+  library-data:

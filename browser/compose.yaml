@@ -1,0 +1,74 @@
+# Build the Linux binary with scripts/build-linux.sh before starting the stack.
+services:
+  browser:
+    image: opry-browser:trial
+    build:
+      context: ..
+      dockerfile: browser/Dockerfile
+      target: ${OPRY_BROWSER_BUILD_TARGET:-stock-chrome}
+    init: true
+    stop_grace_period: 20s
+    restart: unless-stopped
+    user: "1002:100"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./seccomp.json
+    tmpfs: [/tmp]
+    shm_size: 128m
+    # The most memory the browser and its tabs may use, such as 2g. 0 sets no limit.
+    mem_limit: ${OPRY_BROWSER_MEMORY:-0}
+    environment:
+      # The home's time zone, so pages see the same clock as every other browser in the house.
+      TZ: ${OPRY_TZ:-Etc/UTC}
+      OPRY_BROWSER: ${OPRY_BROWSER:-chrome}
+      OPRY_BROWSER_EXECUTABLE: ${OPRY_BROWSER_EXECUTABLE:-}
+      OPRY_BROWSER_DRIVER: ${OPRY_BROWSER_DRIVER:-desk}
+      # debug also says where the agent refused a gesture.
+      OPRY_LOG_LEVEL: ${OPRY_BROWSER_LOG_LEVEL:-info}
+      # A tab is closed after this long with no sound and no use.
+      OPRY_BROWSER_IDLE_SECONDS: ${OPRY_BROWSER_IDLE_SECONDS:-300}
+    volumes:
+      - socket:/run/opry-view
+      - profile:/profile
+      - copy-files:/run/opry-files
+      - copy-policy:/run/opry-file-policy:ro
+    healthcheck:
+      test: ["CMD", "opry", "browser-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  trunk:
+    image: opry:browser-trial
+    build: ..
+    user: "1002:100"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp
+      - /data:uid=1002,gid=100,mode=0700
+    environment:
+      # Local trial stack binds only 127.0.0.1 on the host; opt in explicitly for container 0.0.0.0:7460.
+      OPRY_ALLOW_LAN_NO_AUTH: ${OPRY_ALLOW_LAN_NO_AUTH:-1}
+      OPRY_BROWSER_DRIVER: ${OPRY_BROWSER_DRIVER:-desk}
+      OPRY_PURCHASED_FILES: ${OPRY_PURCHASED_FILES:-1}
+      OPRY_BROWSER_SOCKET: /run/opry-view/browser.sock
+      # How many recordings the browser may play at once, each in its own tab (1 to 12).
+      OPRY_BROWSER_STREAMS: ${OPRY_BROWSER_STREAMS:-4}
+    ports: ["127.0.0.1:${OPRY_LOCAL_PORT:-57460}:7460"]
+    volumes:
+      - socket:/run/opry-view:ro
+      - copy-files:/run/opry-files
+      - copy-policy:/run/opry-file-policy
+volumes:
+  copy-files:
+  copy-policy:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: uid=1002,gid=100,mode=0700
+  socket:
+  profile:
+    name: ${OPRY_BROWSER_PROFILE_VOLUME:-${COMPOSE_PROJECT_NAME}_${OPRY_BROWSER:-chrome}-profile}

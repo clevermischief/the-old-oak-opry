@@ -1,0 +1,252 @@
+{
+  "profile": "media-catalog",
+  "major": 1,
+  "about": "Named exchanges. Each request is sent to the base address with the key; each response is the answer a service gives. Every value is invented.",
+  "exchanges": [
+    {
+      "name": "connection",
+      "request": { "method": "GET", "path": "/connection" },
+      "response": {
+        "status": 200,
+        "body": {
+          "format": "media-connection",
+          "version": 1,
+          "name": "Household audio",
+          "profiles": [{ "id": "media-catalog", "major": 1, "features": ["covers", "listeners", "source-icons"] }],
+          "grants": ["catalog"]
+        }
+      }
+    },
+    {
+      "name": "sources",
+      "request": { "method": "GET", "path": "/sources" },
+      "response": {
+        "status": 200,
+        "body": {
+          "sources": [
+            { "id": "shelf", "name": "Home bookshelf", "kinds": ["audiobook"], "icon": true },
+            { "id": "tunes", "name": "Tunes", "kinds": ["audiobook", "music"], "icon": false }
+          ]
+        }
+      }
+    },
+    {
+      "name": "items",
+      "request": { "method": "GET", "path": "/items" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "item-17",
+              "source": "shelf",
+              "kind": "audiobook",
+              "title": "The Lantern Boat",
+              "authors": ["Alex Reed"],
+              "narrators": ["Robin Lane"],
+              "added_at": "2026-11-02T18:30:00Z",
+              "series": "The River Books #2",
+              "year": "2021",
+              "genres": ["Adventure"],
+              "tags": ["bedtime"],
+              "duration_seconds": 17464,
+              "duration_precision": "exact",
+              "availability": "available",
+              "cover": true,
+              "listeners": [
+                { "id": "listener-1", "label": "Sam" },
+                { "id": "listener-2", "label": "Alex" }
+              ],
+              "layouts": ["single"],
+              "parts_count": 21
+            },
+            {
+              "id": "item-18",
+              "source": "tunes",
+              "kind": "music",
+              "title": "Harbour Songs",
+              "authors": ["The Tide Band"],
+              "duration_seconds": 2280,
+              "duration_precision": "approximate",
+              "availability": "available",
+              "cover": false,
+              "layouts": ["single"],
+              "parts_count": 12
+            },
+            {
+              "id": "item-19",
+              "source": "tunes",
+              "kind": "audiobook",
+              "title": "The Returned Loan",
+              "availability": "unavailable",
+              "availability_reason": "It is not on loan now.",
+              "layouts": ["single"]
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "name": "items-of-one-source",
+      "request": { "method": "GET", "path": "/items?source=shelf" },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "item-17",
+              "source": "shelf",
+              "kind": "audiobook",
+              "title": "The Lantern Boat",
+              "authors": ["Alex Reed"],
+              "narrators": ["Robin Lane"],
+              "added_at": "2026-11-02T18:30:00Z",
+              "series": "The River Books #2",
+              "year": "2021",
+              "genres": ["Adventure"],
+              "tags": ["bedtime"],
+              "duration_seconds": 17464,
+              "duration_precision": "exact",
+              "availability": "available",
+              "cover": true,
+              "listeners": [
+                { "id": "listener-1", "label": "Sam" },
+                { "id": "listener-2", "label": "Alex" }
+              ],
+              "layouts": ["single"],
+              "parts_count": 21
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "name": "item",
+      "request": { "method": "GET", "path": "/items/item-17" },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "item-17",
+          "source": "shelf",
+          "kind": "audiobook",
+          "title": "The Lantern Boat",
+          "authors": ["Alex Reed"],
+          "narrators": ["Robin Lane"],
+          "added_at": "2026-11-02T18:30:00Z",
+          "series": "The River Books #2",
+          "year": "2021",
+          "genres": ["Adventure"],
+          "tags": ["bedtime"],
+          "duration_seconds": 17464,
+          "duration_precision": "exact",
+          "availability": "available",
+          "cover": true,
+          "listeners": [
+            { "id": "listener-1", "label": "Sam" },
+            { "id": "listener-2", "label": "Alex" }
+          ],
+          "layouts": ["single"],
+          "parts_count": 21,
+          "description": "A boat, a lantern and a long way home.\n\nRead for the whole family.",
+          "parts": [
+            { "number": 1, "title": "Opening Credits", "duration_seconds": 42 },
+            { "number": 2, "title": "The Harbour", "duration_seconds": 815 },
+            { "number": 3, "title": "The Crossing", "duration_seconds": 720 }
+          ]
+        }
+      }
+    },
+    {
+      "name": "streams-for-a-listener",
+      "request": { "method": "POST", "path": "/items/item-17/streams", "body": { "listener": "listener-1", "layout": "single" } },
+      "response": {
+        "status": 200,
+        "body": {
+          "streams": [
+            {
+              "id": "stream-41",
+              "item": "item-17",
+              "url": "https://audio.example/s/k3P9xQ2a",
+              "content_type": "audio/mpeg",
+              "title": "The Lantern Boat",
+              "listener": { "id": "listener-1", "label": "Sam" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "streams-for-whoever-listens",
+      "request": { "method": "POST", "path": "/items/item-17/streams", "body": {} },
+      "response": {
+        "status": 200,
+        "body": {
+          "streams": [
+            {
+              "id": "stream-40",
+              "item": "item-17",
+              "url": "https://audio.example/s/Hq7mZ1cD",
+              "content_type": "audio/mpeg",
+              "title": "The Lantern Boat"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "streams-list",
+      "request": { "method": "GET", "path": "/streams" },
+      "response": {
+        "status": 200,
+        "body": {
+          "streams": [
+            {
+              "id": "stream-40",
+              "item": "item-17",
+              "url": "https://audio.example/s/Hq7mZ1cD",
+              "content_type": "audio/mpeg",
+              "title": "The Lantern Boat"
+            },
+            {
+              "id": "stream-41",
+              "item": "item-17",
+              "url": "https://audio.example/s/k3P9xQ2a",
+              "content_type": "audio/mpeg",
+              "title": "The Lantern Boat",
+              "listener": { "id": "listener-1", "label": "Sam" }
+            },
+            {
+              "id": "stream-50",
+              "item": "item-18",
+              "url": "https://audio.example/s/Wn4tR8yb",
+              "content_type": "audio/mpeg",
+              "title": "Harbour Songs"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "refused-wrong-key",
+      "request": { "method": "GET", "path": "/sources", "key": "not-the-key" },
+      "response": { "status": 401, "body": { "error": "key_invalid" } }
+    },
+    {
+      "name": "refused-unknown-item",
+      "request": { "method": "GET", "path": "/items/item-99" },
+      "response": { "status": 404, "body": { "error": "not_found" } }
+    },
+    {
+      "name": "refused-listener-cannot-play",
+      "request": { "method": "POST", "path": "/items/item-17/streams", "body": { "listener": "listener-9" } },
+      "response": { "status": 409, "body": { "error": "listener_unavailable" } }
+    },
+    {
+      "name": "refused-layout-not-offered",
+      "request": { "method": "POST", "path": "/items/item-18/streams", "body": { "layout": "per_part" } },
+      "response": { "status": 400, "body": { "error": "invalid" } }
+    }
+  ]
+}

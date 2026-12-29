@@ -1,0 +1,40 @@
+{
+  "profile": "speaker-controller",
+  "major": 1,
+  "about": "Named exchanges. Each request is sent to the base address with the key; each response is the answer a controller gives. Every value is invented.",
+  "exchanges": [
+    {
+      "name": "speakers",
+      "request": { "method": "GET", "path": "/speakers" },
+      "response": {
+        "status": 200,
+        "body": {
+          "speakers": [
+            { "id": "speaker-1", "name": "Bedroom", "online": true, "playing": "stream", "stream_url": "https://audio.example/s/k3P9xQ2a" },
+            { "id": "speaker-2", "name": "Kitchen", "online": false, "playing": "idle", "stream_url": null }
+          ]
+        }
+      }
+    },
+    {
+      "name": "play",
+      "request": { "method": "POST", "path": "/speakers/speaker-1/play", "body": { "stream_url": "https://audio.example/s/k3P9xQ2a" } },
+      "response": { "status": 200, "body": { "result": "sent" } }
+    },
+    {
+      "name": "stop",
+      "request": { "method": "POST", "path": "/speakers/speaker-1/stop", "body": {} },
+      "response": { "status": 200, "body": { "result": "sent" } }
+    },
+    {
+      "name": "refused-asleep",
+      "request": { "method": "POST", "path": "/speakers/speaker-2/play", "body": { "stream_url": "https://audio.example/s/k3P9xQ2a" } },
+      "response": { "status": 409, "body": { "error": "offline" } }
+    },
+    {
+      "name": "refused-no-source",
+      "request": { "method": "POST", "path": "/speakers/speaker-1/play", "body": { "stream_url": "https://audio.example/s/unknown00" } },
+      "response": { "status": 404, "body": { "error": "no_source" } }
+    }
+  ]
+}

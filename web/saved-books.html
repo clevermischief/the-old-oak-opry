@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify · Opry</title>
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><a class="back" href="/integrations" aria-label="Back to Integrations"><svg class="icon" aria-hidden="true"><use href="/icons.svg#back"/></svg></a><h1 id="name">Spotify</h1><img id="art" class="integration-art" src="/spotify.png" width="40" height="40" alt=""></header>
+<div id="notices" class="notices"></div>
+<main class="page">
+<section id="setup" class="card" hidden>
+  <h2>Set up Spotify</h2>
+  <p>Sign in through the household browser to browse your saved audiobooks, albums and playlists.</p>
+  <button id="install" class="primary" type="button">Set up</button>
+</section>
+<section id="books" class="card" hidden>
+  <h2>Your Library</h2>
+  <p class="hint">Sync brings saved audiobooks to Audiobooks and saved albums and playlists to Music.</p>
+  <p id="synced" class="hint"></p>
+  <p id="progress" role="status"></p>
+  <progress id="bar" class="progress" max="1" aria-label="Covers and files read" hidden></progress>
+  <div class="actions">
+    <button id="open" type="button">Open Spotify</button>
+    <button id="read" class="primary" type="button">Sync Your Library</button>
+  </div>
+  <a id="collection-link" class="button" href="/" hidden>Open Collection</a>
+</section>
+</main>
+<p id="status" class="toast" role="status"></p>
+<nav class="tabs" aria-label="Opry">
+  <a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#books"/></svg>Collection</a>
+  <a href="/integrations" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plug"/></svg>Integrations</a>
+  <a href="/activity"><svg class="icon" aria-hidden="true"><use href="/icons.svg#activity"/></svg>Activity</a>
+  <a href="/settings"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg>Settings</a>
+</nav>
+
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/saved-books.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+# Supply-chain gates. Run: cargo deny --offline check licenses bans sources
+[graph]
+all-features = true
+
+[licenses]
+allow = ["MIT", "Apache-2.0", "BSD-3-Clause", "Unicode-3.0"]
+confidence-threshold = 0.9
+# TLS verification only. Include both upstream notices in binary distributions.
+exceptions = [
+    { name = "rustls-webpki", version = "=0.103.17", allow = ["ISC"] },
+    { name = "untrusted", version = "=0.9.0", allow = ["ISC"] },
+    # Unmodified WebAuthn components, with exact corresponding source links in THIRD_PARTY_NOTICES.md.
+    { name = "webauthn-rs", version = "=0.6.3", allow = ["MPL-2.0"] },
+    { name = "webauthn-rs-core", version = "=0.6.3", allow = ["MPL-2.0"] },
+    { name = "webauthn-rs-proto", version = "=0.6.3", allow = ["MPL-2.0"] },
+    { name = "webauthn-attestation-ca", version = "=0.6.3", allow = ["MPL-2.0"] },
+    { name = "crypto-glue", version = "=0.2.3", allow = ["MPL-2.0"] },
+]
+
+# Both local packages are MIT and disabled for registry publication.
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

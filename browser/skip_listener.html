@@ -1,0 +1,199 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Desk speaker</title>
+<audio></audio>
+<script>
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function until(test, timeout, failure) {
+    const deadline = performance.now() + timeout;
+    while (performance.now() < deadline) {
+        if (await test()) return;
+        await sleep(20);
+    }
+    throw Error(failure);
+}
+
+// Hold the HTTP response open and make the last byte of each 32 KiB block a separate chunk.
+async function boundaries(player) {
+    let waiting = 0;
+    player.addEventListener("waiting", () => waiting++);
+    player.src = "/audio";
+    player.play().catch(() => {});
+    const rows = [];
+    for (const cut of [32767, 32768, 65535, 65536, 98303, 98304]) {
+        const path = "/gate/" + cut;
+        await until(async () => (await fetch(path)).status === 204, 10000, "missing byte boundary " + cut);
+        const before = player.currentTime;
+        if (cut % 32768 === 0) {
+            await until(() => player.currentTime > before + 0.15 && player.readyState >= 3, 2500, "last byte did not resume playback");
+        } else {
+            await sleep(cut === 32767 ? 900 : 2500);
+            const stopped = player.currentTime;
+            await sleep(200);
+            if (player.currentTime - stopped > 0.01 || (cut === 32767 ? player.readyState !== 0 : player.readyState > 2))
+                throw Error("player advanced with a partial block at " + cut);
+        }
+        rows.push([cut, +player.currentTime.toFixed(3), player.readyState, player.webkitAudioDecodedByteCount]);
+        await fetch(path, {method: "POST"});
+    }
+    if (waiting < 2) throw Error("expected a stall between full blocks");
+    player.pause();
+    return {boundaries: rows};
+}
+
+// Same MP3 and same audio element. Only how bytes reach the demuxer changes.
+async function appendMp3(player) {
+    const media = new MediaSource();
+    const url = URL.createObjectURL(media);
+    player.src = url;
+    await new Promise(resolve => media.addEventListener("sourceopen", resolve, {once: true}));
+    URL.revokeObjectURL(url);
+    const source = media.addSourceBuffer("audio/mpeg");
+    const response = await fetch("/audio");
+    if (!response.ok) throw Error("MP3 fetch failed");
+    const reader = response.body.getReader();
+    for (;;) {
+        const {value, done} = await reader.read();
+        if (done) { media.endOfStream(); return; }
+        const appended = new Promise((resolve, reject) => {
+            source.addEventListener("updateend", resolve, {once: true});
+            source.onerror = () => reject(Error("MP3 append failed"));
+        });
+        source.appendBuffer(value);
+        await appended;
+    }
+}
+
+async function measure() {
+    await until(async () => (await fetch("/ready")).status === 204, 30000, "title unavailable");
+    const player = document.querySelector("audio");
+    if (location.search === "?blocks") return boundaries(player);
+    if (location.search === "?incremental") {
+        const ended = appendMp3(player).then(() => { throw Error("MP3 stream ended"); });
+        return Promise.race([ended, timeSkips(player)]);
+    }
+    player.src = "/audio";
+    if (location.search.startsWith("?holdback=")) return holdBack(player, location.search.split("=")[1].split(",").map(Number));
+    return timeSkips(player);
+}
+
+const post = path => fetch(path, {method: "POST"});
+
+// On one connection the relay swallows sound in steps, so the stock player holds that much less.
+// After each step: four skips, six seconds of an uneven network, six quiet seconds, two more skips.
+// It stops at the first step that stalls the player or leaves a hole in a steady tone.
+async function holdBack(player, steps) {
+    const context = new AudioContext();
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0;
+    context.createMediaElementSource(player).connect(analyser);
+    analyser.connect(context.destination);
+    await context.resume();
+    const bins = new Float32Array(analyser.frequencyBinCount);
+    const peak = hz => {
+        const i = Math.round(hz * analyser.fftSize / context.sampleRate);
+        return Math.max(bins[i - 1], bins[i], bins[i + 1]);
+    };
+    let tone, since, watching = false, gaps = 0, gapMs = 0, stalls = 0;
+    setInterval(() => {
+        analyser.getFloatFrequencyData(bins);
+        const a = peak(440), b = peak(660);
+        const current = Math.max(a, b) < -48 ? 0 : a > b ? 440 : 660;
+        if (current === tone) return;
+        const now = performance.now();
+        // Silence that ends while a steady tone is expected was a hole in the sound.
+        if (watching && tone === 0 && now - since >= 60) { gaps++; gapMs += now - since; }
+        tone = current;
+        since = now;
+    }, 20);
+    await player.play();
+    player.addEventListener("waiting", () => stalls++);
+    await until(() => tone === 440 && performance.now() - since >= 2000, 25000, "first track missing");
+    const skips = async count => {
+        const times = [];
+        for (let i = 0; i < count; i++) {
+            const action = tone === 440 ? "next" : "previous", expected = action === "next" ? 660 : 440;
+            const tap = performance.now();
+            if (!(await post("/" + action)).ok) throw Error(action + " failed");
+            await until(() => tone === expected && since >= tap && performance.now() - since >= 250, 8000, action + " did not render the new track");
+            times.push(Math.round(since - tap));
+            await sleep(1000);
+        }
+        return times;
+    };
+    const watch = async ms => {
+        await until(() => tone !== 0 && performance.now() - since >= 200, 6000, "no steady tone to watch");
+        watching = true;
+        await sleep(ms);
+        watching = false;
+    };
+    const stages = [];
+    let held = 0;
+    for (const step of steps) {
+        const before = {stalls, gaps, gapMs};
+        if (step) {
+            watching = true;
+            await post("/holdback/" + step);
+            await sleep(step + 900);
+            watching = false;
+            held += step;
+        }
+        const first = await skips(4);
+        await post("/uneven/150/6"); // once a second, nothing is forwarded for 150 ms
+        await watch(6500);
+        await watch(6000);
+        stages.push({held_back_ms: held, skips_ms: first, later_skips_ms: await skips(2),
+            stalls: stalls - before.stalls, gaps: gaps - before.gaps, gap_ms: Math.round(gapMs - before.gapMs)});
+        if (stalls > before.stalls || gaps > before.gaps) break;
+    }
+    return {stages};
+}
+
+async function timeSkips(player) {
+    const context = new AudioContext();
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0;
+    context.createMediaElementSource(player).connect(analyser);
+    analyser.connect(context.destination);
+    await context.resume();
+    const bins = new Float32Array(analyser.frequencyBinCount);
+    const peak = hz => {
+        const i = Math.round(hz * analyser.fftSize / context.sampleRate);
+        return Math.max(bins[i - 1], bins[i], bins[i + 1]);
+    };
+    let tone, since;
+    setInterval(() => {
+        analyser.getFloatFrequencyData(bins);
+        const a = peak(440), b = peak(660);
+        const current = Math.max(a, b) < -48 ? 0 : a > b ? 440 : 660;
+        if (current !== tone) {
+            tone = current;
+            since = performance.now();
+        }
+    }, 20);
+    await player.play();
+    let startupStalls = 0, stalls = 0, measuring = false;
+    player.addEventListener("waiting", () => { if (measuring) stalls++; else startupStalls++; });
+    // The title's spoken introduction can briefly contain either frequency.
+    await until(() => tone === 440 && performance.now() - since >= 2000, 25000, "first track missing");
+    measuring = true;
+    const elapsed_ms = [];
+    for (const action of ["next", "previous", "next", "previous", "next", "previous"]) {
+        const expected = action === "next" ? 660 : 440;
+        const tap = performance.now();
+        const reply = await fetch("/" + action, {method: "POST"});
+        if (!reply.ok) throw Error(action + " failed");
+        await until(() => tone === expected && since >= tap && performance.now() - since >= 250,
+            8000, action + " did not render the new track");
+        elapsed_ms.push(Math.round(since - tap));
+        await sleep(1000);
+    }
+    return {elapsed_ms, stalls, startupStalls};
+}
+
+measure().catch(e => ({error: e.message})).then(result =>
+    fetch("/result", {method: "POST", body: JSON.stringify(result)}));
+</script>

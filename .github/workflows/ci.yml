@@ -1,0 +1,39 @@
+name: Source checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libssl-dev pkg-config openssh-client
+          cargo install --locked cargo-deny --version 0.20.2
+          cargo fetch --locked
+          cargo fetch --locked --manifest-path browser/rtc/Cargo.toml
+      - name: Verify source and playback
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --offline --all-targets -- -D warnings
+          cargo deny --offline check licenses bans sources
+          cargo deny --offline --manifest-path browser/rtc/Cargo.toml --config deny.toml check licenses bans sources
+          cargo test --locked --offline
+          cargo test --locked --offline --no-default-features
+          cargo test --locked --offline --manifest-path browser/rtc/Cargo.toml
+          python3 -B scripts/test_package_linux.py
+          python3 -B scripts/test_release.py
+          node scripts/check_hearing.mjs
+          cargo build --locked --offline
+          python3 scripts/check_direct.py
+          python3 scripts/check_chapters.py
+          python3 scripts/check_formats.py
+          git diff --exit-code
+          test -z "$(git status --porcelain)"

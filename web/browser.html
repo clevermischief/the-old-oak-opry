@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser · Opry</title>
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><h1>Household browser</h1></header>
+<div id="notices" class="notices"></div>
+<p id="connection" class="notices hint" role="status" hidden></p>
+<main class="page" inert>
+<details id="tabs-panel" class="card" open><summary><span id="tabs-heading">Open tabs</span><span id="tab-count" class="pill"></span></summary>
+  <ul id="tabs" class="tab-list" aria-labelledby="tabs-heading" hidden></ul>
+  <p id="tabs-empty" class="quiet view-status">Looking for the browser's tabs…</p>
+  <div id="tab-confirm" class="confirm" role="alertdialog" aria-labelledby="tab-question" hidden>
+    <p id="tab-question"></p>
+    <div class="pair"><button id="tab-keep" type="button">Keep it open</button><button id="tab-sure" class="danger-fill" type="button">Close tab</button></div>
+  </div>
+  <p id="tab-status" class="hint view-status" role="status"></p>
+  <p id="usage" class="hint view-status"></p>
+</details>
+<div class="stack">
+  <form id="navigate" method="post" inert class="row" autocomplete="off"><input id="url" class="grow" type="text" inputmode="url" enterkeyhint="go" aria-label="Page address" placeholder="example.com" required autocapitalize="none" autocorrect="off" spellcheck="false"><button>Open</button></form>
+  <label class="choice"><input id="private-listen" type="checkbox" autocomplete="off">Private listening on this phone</label>
+  <p class="hint">Skips the finished Activity visit. Live views and permitted apps can still show playback. The source may keep progress and history.</p>
+  <div class="row"><button data-action="back">Back</button><button data-action="reload">Reload</button><button id="listen" disabled>Listen on this device</button></div>
+  <div id="listen-status" role="status"></div>
+  <p id="origin" class="hint view-status"></p>
+  <p id="status" class="view-status" role="status">Opening the browser…</p>
+  <div class="view-response hint">
+    <span>Browser response</span>
+    <span id="response-time" class="pill">Checking</span>
+    <span class="visually-hidden" id="response-state" role="status"></span>
+  </div>
+  <div id="viewport" class="view"><img id="screen" class="browser-screen" width="1280" height="1024" alt="Server browser page. Tap a control or text field." draggable="false" hidden>
+  <div id="fields" class="view-fields"></div></div>
+</div>
+<details class="card"><summary>Browser settings</summary>
+  <div class="actions"><button id="live" aria-pressed="true">Show whole-page still</button><button id="refresh">Refresh picture</button><button data-action="fixture">Open sound check</button></div>
+</details>
+<section class="card"><h2>Website sign-ins</h2>
+  <p class="hint">Forget one website or choose when to remove its local data. Manual is the default.</p>
+  <a id="site-settings" class="button" href="/settings#security">Security &amp; privacy</a>
+</section>
+<details class="card"><summary>Erase this browser</summary>
+  <p class="hint">This removes the saved website sign-ins and tabs for everyone using this browser. Opry accounts, synced titles, speaker addresses and backups remain.</p>
+  <div class="actions"><button class="danger" id="wipe">Erase browser profile</button></div>
+  <div id="wipe-confirm" class="confirm" role="alertdialog" aria-labelledby="wipe-question" hidden>
+    <p id="wipe-question">Erase this browser's sign-ins? Every website will need signing in again.</p>
+    <div class="pair"><button id="wipe-keep" type="button">Keep them</button><button id="wipe-sure" class="danger-fill" type="button">Erase</button></div>
+  </div>
+</details>
+</main>
+<div id="live-scroll" class="dock scroll-dock"><button id="up">Scroll up</button><button id="down">Scroll down</button></div>
+<nav class="tabs" aria-label="Opry">
+  <a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#books"/></svg>Collection</a>
+  <a href="/integrations"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plug"/></svg>Integrations</a>
+  <a href="/activity"><svg class="icon" aria-hidden="true"><use href="/icons.svg#activity"/></svg>Activity</a>
+  <a href="/settings"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg>Settings</a>
+</nav>
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/browser.js"></script>
+</body>
+</html>

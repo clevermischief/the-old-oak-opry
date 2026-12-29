@@ -1,0 +1,7 @@
+body { font: 18px/1.5 system-ui; max-width:38rem; margin:0 auto; padding:1.2rem; color:#17231c; background:#fffdf7; }
+button, input { font:inherit; padding:.6rem; }
+label { display:block; margin-top:1rem; }
+input { max-width:88%; }
+footer { margin-top:75vh; }
+.beat { display:inline-block; animation:beat 1s ease-in-out infinite alternate; }
+@keyframes beat { to { transform:translateX(2rem); } }

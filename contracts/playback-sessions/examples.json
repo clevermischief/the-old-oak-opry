@@ -1,0 +1,291 @@
+{
+  "profile": "playback-sessions",
+  "major": 1,
+  "about": "Named exchanges. Each request is sent to the base address with the key; each response is the answer a service gives. Every value is invented.",
+  "exchanges": [
+    {
+      "name": "connection",
+      "request": {
+        "method": "GET",
+        "path": "/connection"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "format": "media-connection",
+          "version": 1,
+          "name": "Household audio",
+          "profiles": [
+            {
+              "id": "media-catalog",
+              "major": 1,
+              "features": [
+                "covers",
+                "listeners",
+                "per-part"
+              ]
+            },
+            {
+              "id": "playback-sessions",
+              "major": 1,
+              "features": [
+                "rate",
+                "transport"
+              ]
+            }
+          ],
+          "grants": [
+            "catalog",
+            "sessions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "sessions",
+      "request": {
+        "method": "GET",
+        "path": "/sessions"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "sessions": [
+            {
+              "id": "session-6",
+              "item_id": "item-17",
+              "source_id": "shelf",
+              "listener": {
+                "id": "listener-1",
+                "label": "Sam"
+              },
+              "stream_ids": [
+                "stream-41.part-1"
+              ],
+              "state": "playing",
+              "part": {
+                "number": 2,
+                "title": "Chapter 1"
+              },
+              "clocks": [
+                {
+                  "scope": "part",
+                  "position_ms": 4400,
+                  "duration_ms": 1057700
+                },
+                {
+                  "scope": "item",
+                  "position_ms": 16000,
+                  "duration_ms": 24749000
+                }
+              ],
+              "rate": 1,
+              "observed_at": "2026-12-05T08:51:34Z",
+              "controls": [
+                "play",
+                "pause",
+                "skip",
+                "previous",
+                "next",
+                "rate"
+              ]
+            },
+            {
+              "id": "session-7",
+              "item_id": "item-18",
+              "source_id": "tunes",
+              "stream_ids": [
+                "item-18"
+              ],
+              "state": "paused",
+              "part": {
+                "number": 3,
+                "title": "Third Song"
+              },
+              "clocks": [
+                {
+                  "scope": "part",
+                  "position_ms": 61000,
+                  "duration_ms": 140000
+                }
+              ],
+              "rate": 1,
+              "observed_at": "2026-12-05T08:51:34Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rate",
+      "about": "Feature rate. The key has the controls grant. The answer is the speed the player confirmed, and what it offers.",
+      "request": {
+        "method": "POST",
+        "path": "/sessions/session-6/rate",
+        "body": {
+          "rate": 1.25
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "rate": 1.25,
+          "range": {
+            "min": 0.5,
+            "max": 3,
+            "step": 0.05
+          }
+        }
+      }
+    },
+    {
+      "name": "rate-choices",
+      "about": "Feature rate, from a player that offers a list of speeds.",
+      "request": {
+        "method": "POST",
+        "path": "/sessions/session-8/rate",
+        "body": {
+          "rate": 1.5
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "rate": 1.5,
+          "rates": [
+            0.75,
+            1,
+            1.25,
+            1.5,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "rate-unsupported",
+      "request": {
+        "method": "POST",
+        "path": "/sessions/session-6/rate",
+        "body": {
+          "rate": 4
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "rate_unsupported",
+          "message": "The player does not offer that speed."
+        }
+      }
+    },
+    {
+      "name": "rate-not-offered",
+      "about": "The session does not take that command now, as a song does not take a speed.",
+      "request": {
+        "method": "POST",
+        "path": "/sessions/session-9/rate",
+        "body": {
+          "rate": 1.5
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "not_offered",
+          "message": "This session does not take that command now."
+        }
+      }
+    },
+    {
+      "name": "pause",
+      "about": "Feature transport. play, previous and next take the same empty body. The answer comes once the player has taken the control.",
+      "request": {
+        "method": "POST",
+        "path": "/sessions/session-6/pause",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "done": true
+        }
+      }
+    },
+    {
+      "name": "skip",
+      "about": "Feature transport. Seconds forward, or back when below zero.",
+      "request": {
+        "method": "POST",
+        "path": "/sessions/session-6/skip",
+        "body": {
+          "seconds": -30
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "done": true
+        }
+      }
+    },
+    {
+      "name": "skip-unsupported",
+      "request": {
+        "method": "POST",
+        "path": "/sessions/session-6/skip",
+        "body": {
+          "seconds": 45
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "skip_unsupported",
+          "message": "Skips are 30 seconds forward or back."
+        }
+      }
+    },
+    {
+      "name": "sessions-none",
+      "request": {
+        "method": "GET",
+        "path": "/sessions"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "sessions": []
+        }
+      }
+    },
+    {
+      "name": "refused-not-granted",
+      "request": {
+        "method": "GET",
+        "path": "/sessions",
+        "key": "a-key-without-the-grant"
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "not_granted"
+        }
+      }
+    },
+    {
+      "name": "refused-wrong-key",
+      "request": {
+        "method": "GET",
+        "path": "/sessions",
+        "key": "not-the-key"
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "key_invalid"
+        }
+      }
+    }
+  ]
+}

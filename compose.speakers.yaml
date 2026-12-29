@@ -1,0 +1,10 @@
+# Optional HTTP for keyed streams on speakers that cannot use HTTPS.
+services:
+  trunk:
+    environment:
+      OPRY_STREAM_ADDR: 0.0.0.0:7463
+      OPRY_PUBLIC_URL: http://${OPRY_BIND_IP:?Set the private host address}:${OPRY_SPEAKER_PORT:-7463}
+    ports:
+      - host_ip: ${OPRY_BIND_IP:?Set the private host address}
+        published: "${OPRY_SPEAKER_PORT:-7463}"
+        target: 7463

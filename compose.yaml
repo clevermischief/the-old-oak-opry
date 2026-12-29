@@ -1,0 +1,35 @@
+# Fresh household installation. See INSTALL.md before starting.
+services:
+  trunk:
+    build:
+      context: .
+      target: household
+    user: "1002:100"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    environment:
+      OPRY_ENV: production
+      OPRY_AUTH_MODE: required
+      OPRY_TRANSPORT: https
+      OPRY_TLS_CERT: /certs/fullchain.pem
+      OPRY_TLS_KEY: /certs/privkey.pem
+      OPRY_HOME_NETWORKS: ${OPRY_HOME_NETWORKS:?Set the allowed home network}
+      OPRY_PUBLIC_URL: https://${OPRY_HOST:?Set the home DNS name}:${OPRY_HTTPS_PORT:-7460}
+      OPRY_PHONE_ORIGIN: https://${OPRY_HOST:?Set the home DNS name}:${OPRY_HTTPS_PORT:-7460}
+    ports:
+      - host_ip: ${OPRY_BIND_IP:?Set the private host address}
+        published: "${OPRY_HTTPS_PORT:-7460}"
+        target: 7460
+    volumes:
+      - data:/data
+      - type: bind
+        source: ${OPRY_CERT_DIR:?Set the certificate directory}
+        target: /certs
+        read_only: true
+        bind:
+          create_host_path: false
+volumes:
+  data:

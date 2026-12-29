@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!sound/
+sound/*
+!sound/README.md
+!dist/opry
+!dist/opry-rtc
+!voice/
+voice/*
+!voice/render.py

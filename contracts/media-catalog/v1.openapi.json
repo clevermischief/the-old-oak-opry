@@ -1,0 +1,236 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "media-catalog",
+    "version": "1",
+    "description": "A service with titles to play lets another program on the home network browse them and ask for the address a speaker plays. The words are in v1.md; the worked exchanges are in examples.json."
+  },
+  "servers": [{ "url": "{base}", "variables": { "base": { "default": "http://192.168.1.10:7461/apps/v1", "description": "The base address a person gave the caller." } } }],
+  "security": [{ "key": [] }],
+  "paths": {
+    "/connection": {
+      "get": {
+        "summary": "What this service is and what this key may do",
+        "responses": {
+          "200": { "description": "The connection", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Connection" } } } },
+          "401": { "$ref": "#/components/responses/Refusal" }
+        }
+      }
+    },
+    "/sources": {
+      "get": {
+        "summary": "Where the titles come from",
+        "responses": {
+          "200": {
+            "description": "The sources",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "required": ["sources"], "properties": { "sources": { "type": "array", "items": { "$ref": "#/components/schemas/Source" } } } }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Refusal" }
+        }
+      }
+    },
+    "/sources/{id}/icon": {
+      "get": {
+        "summary": "A source's icon",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": { "200": { "$ref": "#/components/responses/Picture" }, "404": { "$ref": "#/components/responses/Refusal" } }
+      }
+    },
+    "/items": {
+      "get": {
+        "summary": "The titles this key may see",
+        "parameters": [
+          { "name": "source", "in": "query", "schema": { "type": "string" }, "description": "Only titles from this source." },
+          { "name": "kind", "in": "query", "schema": { "$ref": "#/components/schemas/Kind" }, "description": "Only titles of this kind." },
+          { "name": "cursor", "in": "query", "schema": { "type": "string" }, "description": "The next_cursor of the answer before." }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of titles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items"],
+                  "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/Item" } }, "next_cursor": { "type": ["string", "null"] } }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Refusal" }
+        }
+      }
+    },
+    "/items/{id}": {
+      "get": {
+        "summary": "One title, with its description and parts",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": {
+          "200": { "description": "The title", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ItemDetail" } } } },
+          "404": { "$ref": "#/components/responses/Refusal" }
+        }
+      }
+    },
+    "/items/{id}/cover": {
+      "get": {
+        "summary": "A title's cover",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": { "200": { "$ref": "#/components/responses/Picture" }, "404": { "$ref": "#/components/responses/Refusal" } }
+      }
+    },
+    "/items/{id}/streams": {
+      "post": {
+        "summary": "The address or addresses for a title",
+        "description": "Asking again with the same body returns the same addresses.",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "listener": { "type": ["string", "null"], "description": "One of the title's listener ids. Left out or null: the service decides who is listening each time the address is played." },
+                  "layout": { "type": "string", "enum": ["single", "per_part"], "default": "single" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Streams" },
+          "400": { "$ref": "#/components/responses/Refusal" },
+          "404": { "$ref": "#/components/responses/Refusal" },
+          "409": { "$ref": "#/components/responses/Refusal" }
+        }
+      }
+    },
+    "/streams": {
+      "get": {
+        "summary": "Every existing address of the titles this key may see",
+        "responses": { "200": { "$ref": "#/components/responses/Streams" }, "401": { "$ref": "#/components/responses/Refusal" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "key": { "type": "http", "scheme": "bearer", "description": "The key the service issued." } },
+    "parameters": { "Id": { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } } },
+    "responses": {
+      "Refusal": { "description": "A refusal", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } } },
+      "Picture": {
+        "description": "An image of at most 2 MiB",
+        "content": { "image/jpeg": {}, "image/png": {}, "image/webp": {} }
+      },
+      "Streams": {
+        "description": "Addresses",
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "required": ["streams"], "properties": { "streams": { "type": "array", "items": { "$ref": "#/components/schemas/Stream" } } } }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Id": { "type": "string", "pattern": "^(?![.]{1,2}$)[A-Za-z0-9._~-]{1,128}$" },
+      "Kind": { "type": "string", "enum": ["audiobook", "music", "podcast", "radio", "video", "other"] },
+      "Connection": {
+        "type": "object",
+        "required": ["format", "version", "name", "profiles"],
+        "properties": {
+          "format": { "const": "media-connection" },
+          "version": { "const": 1 },
+          "name": { "type": "string" },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "major"],
+              "properties": { "id": { "type": "string" }, "major": { "type": "integer" }, "features": { "type": "array", "items": { "type": "string" } } }
+            }
+          },
+          "grants": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "required": ["id", "name", "kinds"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/Id" },
+          "name": { "type": "string" },
+          "kinds": { "type": "array", "items": { "$ref": "#/components/schemas/Kind" } },
+          "icon": { "type": "boolean" }
+        }
+      },
+      "Listener": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": { "id": { "$ref": "#/components/schemas/Id" }, "label": { "type": "string" } }
+      },
+      "Item": {
+        "type": "object",
+        "required": ["id", "source", "kind", "title", "availability", "layouts"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/Id" },
+          "source": { "$ref": "#/components/schemas/Id" },
+          "kind": { "$ref": "#/components/schemas/Kind" },
+          "title": { "type": "string" },
+          "authors": { "type": "array", "items": { "type": "string" } },
+          "narrators": { "type": "array", "items": { "type": "string" } },
+          "added_at": { "type": "string", "format": "date-time" },
+          "series": { "type": "string" },
+          "year": { "type": "string" },
+          "genres": { "type": "array", "items": { "type": "string" } },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "duration_seconds": { "type": "integer", "minimum": 0 },
+          "duration_precision": { "type": "string", "enum": ["exact", "approximate"] },
+          "availability": { "type": "string", "enum": ["available", "unavailable"] },
+          "availability_reason": { "type": "string" },
+          "cover": { "type": "boolean" },
+          "listeners": { "type": "array", "items": { "$ref": "#/components/schemas/Listener" } },
+          "layouts": { "type": "array", "items": { "type": "string", "enum": ["single", "per_part"] }, "minItems": 1 },
+          "parts_count": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "Part": {
+        "type": "object",
+        "required": ["number", "title"],
+        "properties": { "number": { "type": "integer", "minimum": 1 }, "title": { "type": "string" }, "duration_seconds": { "type": "integer", "minimum": 0 } }
+      },
+      "ItemDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Item" },
+          { "type": "object", "properties": { "description": { "type": "string" }, "parts": { "type": "array", "items": { "$ref": "#/components/schemas/Part" } } } }
+        ]
+      },
+      "Stream": {
+        "type": "object",
+        "required": ["id", "item", "url", "content_type", "title"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/Id" },
+          "item": { "$ref": "#/components/schemas/Id" },
+          "url": { "type": "string", "format": "uri", "description": "What a speaker plays. It may be a secret." },
+          "content_type": { "type": "string" },
+          "title": { "type": "string" },
+          "listener": { "$ref": "#/components/schemas/Listener" },
+          "part": {
+            "type": "object",
+            "required": ["number", "title"],
+            "properties": { "number": { "type": "integer", "minimum": 1 }, "title": { "type": "string" } }
+          }
+        }
+      },
+      "Refusal": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string", "enum": ["invalid", "key_invalid", "not_granted", "not_found", "listener_unavailable", "unavailable"] },
+          "message": { "type": "string" }
+        }
+      }
+    }
+  }
+}

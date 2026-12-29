@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Opry</title>
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><h1>Sign in to Opry</h1></header>
+<div id="notices" class="notices"></div>
+<main class="page">
+
+<div class="brand-plate" aria-hidden="true">
+  <img src="/icon-192.png" alt="" width="56" height="56" class="brand-mark">
+  <span class="brand-plate-text">
+    <span class="brand-over">The Old Oak</span>
+    <span class="brand-name">OPRY</span>
+  </span>
+</div>
+
+<section class="card" aria-labelledby="signin-heading">
+  <h2 id="signin-heading">Account sign-in</h2>
+  <form id="signin-form" method="post" inert class="stack">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <fieldset class="segmented two" id="secret-mode">
+      <legend class="visually-hidden">Sign-in keypad</legend>
+      <label><input type="radio" name="secret-mode" value="password" id="mode-password" checked>Password</label>
+      <label><input type="radio" name="secret-mode" value="pin" id="mode-pin">PIN</label>
+    </fieldset>
+    <label id="secret-label" for="secret">Password</label>
+    <input id="secret" name="secret" type="password" autocomplete="current-password">
+    <p class="hint">Leave this blank if your Library account uses only a username.</p>
+    <div class="actions">
+      <button id="signin-submit" class="primary" type="submit">Sign in</button>
+    </div>
+  </form>
+  <p id="signin-error" class="notice bad" role="alert" hidden></p>
+  <div id="oidc-box" class="actions" hidden>
+    <a id="oidc-link" class="button" href="/auth/oidc/login">Sign in with SSO</a>
+  </div>
+</section>
+
+</main>
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/signin.js"></script>
+</body>
+</html>

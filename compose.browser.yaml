@@ -1,0 +1,96 @@
+# Optional household browser. Only the socket directory is shared.
+services:
+  trunk:
+    depends_on:
+      browser:
+        condition: service_healthy
+    environment:
+      OPRY_BROWSER_DRIVER: desk
+      OPRY_BROWSER_SOCKET: /run/opry-view/browser.sock
+      OPRY_BROWSER_STREAMS: ${OPRY_BROWSER_STREAMS:-4}
+      OPRY_WEBRTC_UDP: "${OPRY_BIND_IP:?Set the private host address}:50033"
+    ports:
+      - host_ip: ${OPRY_BIND_IP:?Set the private host address}
+        published: "50033"
+        target: 50033
+        protocol: udp
+      - host_ip: ${OPRY_BIND_IP:?Set the private host address}
+        published: "50034"
+        target: 50034
+        protocol: udp
+    volumes:
+      - socket:/run/opry-view:ro
+      - control:/run/opry-gateways/default:ro
+  browser:
+    # No LAN, host or internet interface. Only the dedicated gateway resolves
+    # destinations, outside the browser's namespace and without the profile.
+    network_mode: none
+    depends_on:
+      web-access:
+        condition: service_healthy
+    build:
+      context: .
+      dockerfile: browser/Dockerfile
+      target: stock-chrome
+    user: "1002:100"
+    init: true
+    stop_grace_period: 20s
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./browser/seccomp.json
+    tmpfs: [/tmp]
+    shm_size: 128m
+    pids_limit: 768
+    mem_limit: ${OPRY_BROWSER_MEMORY:-3g}
+    cpus: ${OPRY_BROWSER_CPUS:-4}
+    environment:
+      TZ: ${OPRY_TZ:-Etc/UTC}
+      OPRY_BROWSER: chrome
+      OPRY_BROWSER_DRIVER: desk
+      OPRY_WEB_GATEWAY: "1"
+    volumes:
+      - socket:/run/opry-view
+      - profile:/profile
+      - web:/run/opry-web:ro
+    healthcheck:
+      test: ["CMD", "opry", "browser-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  web-access:
+    build:
+      context: .
+      target: gateway
+    networks: [outbound]
+    environment:
+      OPRY_WEB_POOL: default
+      OPRY_WEB_HOSTS: ${OPRY_WEB_HOSTS:-}
+      OPRY_WEB_MEDIA: ${OPRY_WEB_MEDIA:-}
+      OPRY_WEB_SERVER: ${OPRY_BIND_IP}
+      OPRY_WEB_DENY: ${OPRY_WEB_DENY:-}
+      OPRY_HOME_NETWORKS: ${OPRY_HOME_NETWORKS}
+    read_only: true
+    user: "1002:100"
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 128m
+    volumes:
+      - web:/run/opry-web
+      - control:/run/opry-control
+    healthcheck:
+      test: ["CMD", "opry", "web-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+networks:
+  outbound:
+volumes:
+  control:
+  web:
+  socket:
+  profile:

@@ -1,0 +1,26 @@
+{
+  "audible": {
+    "revision": 1,
+    "sha256": "40d16a205325dcdb5cc95e1cd7c6e068db925a79a96cca694ea47ede421c8961"
+  },
+  "audiobookshelf": {
+    "revision": 1,
+    "sha256": "12b80d1a55a3c08083b3893e85eefed8898c34ee703d188ecb921a52a0a76af6"
+  },
+  "libby": {
+    "revision": 1,
+    "sha256": "e401293b90991dcdf7c807c550d9e5acc81dfeaffc326867807d607b08bd8e29"
+  },
+  "librofm": {
+    "revision": 1,
+    "sha256": "6141172a1456b9a09f9d9c79fc2a5627c119ab3c7d926b855ee7b1a6a6c17359"
+  },
+  "spotify": {
+    "revision": 1,
+    "sha256": "2af13f940c818464fbf68802e6b75dba278de9adc8f7579b0d88c30c81879841"
+  },
+  "subsonic": {
+    "revision": 1,
+    "sha256": "481cb74f57b6ec6cc50a3d3d48438f423e616708442b6b74446a716a76dd4e2b"
+  }
+}

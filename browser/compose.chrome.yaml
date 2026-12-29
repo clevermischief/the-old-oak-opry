@@ -1,0 +1,6 @@
+# Compatible with older stock Chrome trial commands.
+services:
+  browser:
+    image: opry-browser:chrome-trial
+    environment:
+      OPRY_BROWSER: chrome

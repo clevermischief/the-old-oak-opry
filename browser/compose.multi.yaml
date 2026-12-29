@@ -1,0 +1,48 @@
+# Multi-browser Compose override: runs a second isolated household browser pool (`kids`)
+# beside the default `browser` container. Combine with browser/compose.yaml:
+#   docker compose -f browser/compose.yaml -f browser/compose.multi.yaml up -d
+services:
+  browser-kids:
+    image: opry-browser:trial
+    build:
+      context: ..
+      dockerfile: browser/Dockerfile
+      target: ${OPRY_BROWSER_BUILD_TARGET:-stock-chrome}
+    init: true
+    stop_grace_period: 20s
+    restart: unless-stopped
+    user: "1002:100"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./seccomp.json
+    tmpfs: [/tmp]
+    shm_size: 128m
+    mem_limit: ${OPRY_BROWSER_KIDS_MEMORY:-0}
+    environment:
+      TZ: ${OPRY_TZ:-Etc/UTC}
+      OPRY_BROWSER: ${OPRY_BROWSER:-chrome}
+      OPRY_BROWSER_EXECUTABLE: ${OPRY_BROWSER_EXECUTABLE:-}
+      OPRY_BROWSER_DRIVER: ${OPRY_BROWSER_DRIVER:-desk}
+      OPRY_LOG_LEVEL: ${OPRY_BROWSER_LOG_LEVEL:-info}
+      OPRY_BROWSER_IDLE_SECONDS: ${OPRY_BROWSER_IDLE_SECONDS:-300}
+    volumes:
+      - socket-kids:/run/opry-view
+      - profile-kids:/profile
+      - copy-files:/run/opry-files
+      - copy-policy:/run/opry-file-policy:ro
+    healthcheck:
+      test: ["CMD", "opry", "browser-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  trunk:
+    environment:
+      OPRY_BROWSER_SOCKETS: default=/run/opry-view/browser.sock:${OPRY_BROWSER_STREAMS:-4},kids=/run/opry-view-kids/browser.sock:${OPRY_BROWSER_KIDS_STREAMS:-2}
+    volumes:
+      - socket-kids:/run/opry-view-kids:ro
+volumes:
+  socket-kids:
+  profile-kids:
+    name: ${OPRY_BROWSER_KIDS_PROFILE_VOLUME:-${COMPOSE_PROJECT_NAME}_${OPRY_BROWSER:-chrome}-kids-profile}

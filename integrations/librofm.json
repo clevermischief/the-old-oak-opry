@@ -1,0 +1,32 @@
+{
+  "name": "Libro.fm",
+  "files": true,
+  "welcome": "https://libro.fm/",
+  "site_domain": "libro.fm",
+  "book_path": "/player/",
+  "cover_label": "Audiobook cover: ",
+  "speed_prefix": "Speed (",
+  "skip_back": "Skip backwards 15 seconds",
+  "skip_forward": "Skip forwards 15 seconds",
+  "previous": "Skip backwards 1 track",
+  "next": "Skip forward one track",
+  "paged": {
+    "library": "/user/library",
+    "detail_path": "/audiobooks/",
+    "play_link": "Play now",
+    "next_page": "Next page",
+    "export_path": "/user/library/export.csv",
+    "downloads": {
+      "menu": "Files",
+      "path": "/user/library/{item}/download",
+      "format_parameter": "file_type",
+      "delivery_origin": "https://assets.libro.fm"
+    },
+    "summary": "Summary",
+    "artwork": "View audiobook of ",
+    "play": "Play audiobook",
+    "pause": "Pause audiobook",
+    "tracks": "Select track",
+    "speed": "Change narration speed"
+  }
+}

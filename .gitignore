@@ -1,0 +1,14 @@
+data/
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+/target/
+/browser/rtc/target/
+/bin/
+*.exe
+/dist/
+__pycache__/
+.ruff_cache/
+.tmp/

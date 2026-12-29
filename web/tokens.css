@@ -1,0 +1,70 @@
+/* Opry's colours and scales. This is the only file in web/ that may hold a colour value; a
+   test checks. Two blocks: every role has its light value in the first and its dark value in
+   the second. theme.js sets data-theme from the phone's setting or the parent's own choice.
+   After changing the brand or page colours, run scripts/make_icons.py. */
+:root {
+  color-scheme: light;
+  --surface-page: #f4f6f3;
+  --surface: #ffffff;
+  --surface-raised: #e6ebe5;
+  --border: #cfd8ce;
+  --border-strong: #78867c;
+  --text: #16201a;
+  --text-muted: #536158;
+  --accent: #1d6b43;
+  --on-accent: #ffffff;
+  --accent-soft: #dcefe2;
+  --warn: #8a5300;
+  --bad: #b4261f;
+  --on-bad: #ffffff;
+  --scrim: rgb(22 32 26 / 0.45);
+
+  /* The icon and the installed app's frame. The same in both themes. */
+  --brand-ground: #14402a;
+  --brand-leaf: #86d19b;
+  --brand-trunk: #e6ece6;
+  --brand-brass: #efb95b;
+
+  /* Mixed from the roles above, never typed. */
+  --focus: var(--accent);
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--surface));
+  --bad-soft: color-mix(in srgb, var(--bad) 12%, var(--surface));
+
+  /* Scales. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --radius-s: 0.5rem;
+  --radius-l: 0.9rem;
+  --radius-full: 99rem;
+  --text-xs: 0.75rem;
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: 1.125rem;
+  --text-xl: 1.5rem;
+  --control: 2.75rem;
+  --tabs: 3.75rem;
+  --dock: 4rem;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-page: #0e1411;
+  --surface: #161e19;
+  --surface-raised: #212b25;
+  --border: #2e3a32;
+  --border-strong: #6f7d73;
+  --text: #e6ece6;
+  --text-muted: #9aa89e;
+  --accent: #86d19b;
+  --on-accent: #072313;
+  --accent-soft: #173824;
+  --warn: #efb95b;
+  --bad: #ff8e85;
+  --on-bad: #3b0b07;
+  --scrim: rgb(0 0 0 / 0.6);
+}

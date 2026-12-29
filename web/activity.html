@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity · Opry</title>
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><h1>Activity</h1></header>
+<div id="notices" class="notices"></div>
+<main class="page">
+
+<section class="stack" aria-labelledby="now-heading">
+  <div class="card-top"><h2 id="now-heading" class="label">Playing now</h2><a class="button plain" href="/speakers">Speakers</a></div>
+  <p id="now-none" class="quiet">Loading…</p>
+  <div id="playing" class="stack" aria-live="polite"></div>
+  <div id="requests" aria-live="polite"></div>
+  <p class="hint">Browser capture supplies 44.1 kHz, 16-bit stereo. A direct recording supplies its own audio format. Each speaker receives the format checked or chosen for it.</p>
+</section>
+
+<section id="downloads-section" class="stack" aria-labelledby="downloads-heading" hidden>
+  <h2 id="downloads-heading" class="label">Downloads</h2>
+  <p class="hint">What your connected apps asked to copy. Opry fetches bought books one at a time.</p>
+  <ul id="downloads" class="list" aria-live="polite"></ul>
+  <details id="downloads-more" hidden>
+    <summary>More downloads</summary>
+    <ul id="downloads-rest" class="list"></ul>
+  </details>
+</section>
+
+<section class="stack" aria-labelledby="past-heading">
+  <h2 id="past-heading" class="label">Earlier</h2>
+  <p id="past-none" class="quiet" hidden></p>
+  <div id="past" class="stack"></div>
+  <p id="kept" class="hint"></p>
+</section>
+
+</main>
+<p id="status" class="toast" role="status"></p>
+<nav class="tabs" aria-label="Opry">
+  <a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#books"/></svg>Collection</a>
+  <a href="/integrations"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plug"/></svg>Integrations</a>
+  <a href="/activity" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#activity"/></svg>Activity</a>
+  <a href="/settings"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg>Settings</a>
+</nav>
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/activity.js"></script>
+</body>
+</html>

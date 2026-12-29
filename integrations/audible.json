@@ -1,0 +1,35 @@
+{
+  "name": "Audible",
+  "welcome": "https://www.audible.com/",
+  "site_domain": "audible.com",
+  "stores": [{ "id": "us", "name": "United States" }],
+  "book_path": "/webplayer?asin=",
+  "cover_label": "Audiobook Cover",
+  "speed_prefix": "",
+  "skip_back": "Skip back 30 seconds",
+  "skip_forward": "Skip forward 30 seconds",
+  "previous": "Previous Section",
+  "next": "Next Section",
+  "paged": {
+    "library": "/library/audiobooks",
+    "region": "ipRedirectOverride=true&overrideBaseCountry=true",
+    "detail_path": "/pd/",
+    "play_link": "Listen now",
+    "next_page": "Go forward a page",
+    "export_path": "",
+    "summary": "Summary",
+    "artwork": " Audiobook By ",
+    "play": "Play",
+    "pause": "Pause",
+    "tracks": "Chapters",
+    "speed": "Speed",
+    "shop": {
+      "unavailable": "Unavailable",
+      "in_use": "Another device is active",
+      "artwork_end": " cover art",
+      "authors": "By",
+      "narrators": "Narrated by",
+      "length": "Length"
+    }
+  }
+}

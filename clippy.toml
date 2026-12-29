@@ -1,0 +1,8 @@
+# Enforce short functions, few arguments, and low cognitive complexity.
+too-many-arguments-threshold = 5
+too-many-lines-threshold = 80
+cognitive-complexity-threshold = 15
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-print-in-tests = true
+allow-dbg-in-tests = true

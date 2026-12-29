@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audible · Opry</title>
+<meta name="theme-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opry">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="bar"><a class="back" href="/integrations" aria-label="Back to Integrations"><svg class="icon" aria-hidden="true"><use href="/icons.svg#back"/></svg></a><h1 id="name">Audible</h1><img id="art" class="integration-art" src="/audible.png" width="40" height="40" alt=""></header>
+<div id="notices" class="notices"></div>
+<main class="page">
+<section id="setup" class="card" hidden>
+  <h2>Set up Audible</h2>
+  <p>Opry plays your Audible books live through the household browser. Nothing is copied.</p>
+  <fieldset id="stores" class="choices"><legend>Which Audible store is your account in?</legend></fieldset>
+  <p class="hint">Choose the store you buy from, not the country you are in.</p>
+  <button id="install" class="primary" type="button">Set up</button>
+</section>
+<section data-books-only id="books" class="card" hidden>
+  <h2>Your Library</h2>
+  <p class="hint">Store: <span id="store"></span></p>
+  <p class="hint">Open Audible and sign in there once. Sync then adds your audiobooks to Collection.</p>
+  <p id="synced" class="hint"></p>
+  <p id="progress" role="status"></p>
+  <progress id="bar" class="progress" max="1" aria-label="Covers read" hidden></progress>
+  <div class="actions">
+    <button id="open" type="button">Open Audible</button>
+    <button id="read" class="primary" type="button">Sync Your Library</button>
+  </div>
+  <a id="collection-link" class="button" href="/" hidden>Open Collection</a>
+  <p class="hint">Audible keeps one place in each book for the whole account, so listening on a speaker moves it in the Audible app too. If the account is already playing on another device, Opry stays silent. Open Audible here to choose where it plays.</p>
+</section>
+</main>
+<p id="status" class="toast" role="status"></p>
+<nav class="tabs" aria-label="Opry">
+  <a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#books"/></svg>Collection</a>
+  <a href="/integrations" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plug"/></svg>Integrations</a>
+  <a href="/activity"><svg class="icon" aria-hidden="true"><use href="/icons.svg#activity"/></svg>Activity</a>
+  <a href="/settings"><svg class="icon" aria-hidden="true"><use href="/icons.svg#settings"/></svg>Settings</a>
+</nav>
+
+<noscript><p class="notice bad">Opry's pages need JavaScript.</p></noscript>
+<script type="module" src="/shell.js"></script>
+<script type="module" src="/saved-books.js"></script>
+</body>
+</html>

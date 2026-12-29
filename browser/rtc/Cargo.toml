@@ -1,0 +1,29 @@
+[package]
+name = "opry-rtc"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+# Send the agent's original JPEG bytes without base64 expansion on the picture channel.
+base64 = "=0.22.1"
+# Compare small regions without retaining a screenshot. Use the root's hash
+# library and the portable Rust JPEG decoder without SIMD backends.
+sha2 = { version = "=0.11.3", default-features = false }
+zune-jpeg = { version = "=0.5.17", default-features = false, features = ["std"] }
+# Drive the shared socket, deadlines and bounded blocking tasks on the same runtime as Opry.
+tokio = { version = "=1.54.1", features = ["rt", "sync", "time", "net", "macros"] }
+# WebRTC uses system OpenSSL.
+str0m = { version = "=0.26.0", default-features = false, features = ["openssl"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+too_many_arguments = "deny"
+too_many_lines = "deny"

@@ -1,0 +1,62 @@
+{
+  "profile": "listening-reports",
+  "major": 1,
+  "about": "Proposed. Named exchanges. Each request is sent to the base address with the key; each response is the answer a service gives. Every value is invented.",
+  "exchanges": [
+    {
+      "name": "report",
+      "request": {
+        "method": "POST",
+        "path": "/items/item-17/listening",
+        "body": { "id": "rep-0001", "listener": "listener-1", "started_at": "2026-12-05T18:02:11Z", "ended_at": "2026-12-05T18:31:40Z", "from_seconds": 11.6, "to_seconds": 1781.1, "heard_seconds": 1769.5, "finished_parts": [], "finished": false, "inferred": false }
+      },
+      "response": { "status": 202, "body": { "accepted": true } }
+    },
+    {
+      "name": "report-again",
+      "request": {
+        "method": "POST",
+        "path": "/items/item-17/listening",
+        "body": { "id": "rep-0001", "listener": "listener-1", "started_at": "2026-12-05T18:02:11Z", "ended_at": "2026-12-05T18:31:40Z", "from_seconds": 11.6, "to_seconds": 1781.1, "heard_seconds": 1769.5, "finished_parts": [], "finished": false, "inferred": false }
+      },
+      "response": { "status": 200, "body": { "accepted": true } }
+    },
+    {
+      "name": "report-inferred",
+      "request": {
+        "method": "POST",
+        "path": "/items/item-17/listening",
+        "body": { "id": "rep-0002", "listener": "listener-1", "started_at": "2026-12-06T09:00:00Z", "ended_at": "2026-12-06T10:00:00Z", "from_seconds": 1811.6, "to_seconds": 5411.6, "heard_seconds": 3600, "finished_parts": [3], "finished": true, "inferred": true }
+      },
+      "response": { "status": 202, "body": { "accepted": true } }
+    },
+    {
+      "name": "refused-unknown-listener",
+      "request": {
+        "method": "POST",
+        "path": "/items/item-17/listening",
+        "body": { "id": "rep-0003", "listener": "listener-9", "started_at": "2026-12-05T18:02:11Z", "ended_at": "2026-12-05T18:10:00Z", "from_seconds": 0, "to_seconds": 469, "heard_seconds": 469, "finished_parts": [], "finished": false, "inferred": false }
+      },
+      "response": { "status": 409, "body": { "error": "listener_unavailable" } }
+    },
+    {
+      "name": "refused-times-out-of-order",
+      "request": {
+        "method": "POST",
+        "path": "/items/item-17/listening",
+        "body": { "id": "rep-0004", "listener": "listener-1", "started_at": "2026-12-05T18:10:00Z", "ended_at": "2026-12-05T18:02:11Z", "from_seconds": 0, "to_seconds": 10, "heard_seconds": 10, "finished_parts": [], "finished": false, "inferred": false }
+      },
+      "response": { "status": 400, "body": { "error": "invalid" } }
+    },
+    {
+      "name": "refused-no-listening-grant",
+      "request": {
+        "method": "POST",
+        "path": "/items/item-17/listening",
+        "key": "catalog-only-key",
+        "body": { "id": "rep-0005", "listener": "listener-1", "started_at": "2026-12-05T18:02:11Z", "ended_at": "2026-12-05T18:10:00Z", "from_seconds": 0, "to_seconds": 469, "heard_seconds": 469, "finished_parts": [], "finished": false, "inferred": false }
+      },
+      "response": { "status": 403, "body": { "error": "not_granted" } }
+    }
+  ]
+}

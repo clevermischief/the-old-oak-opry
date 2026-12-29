@@ -1,0 +1,293 @@
+{
+  "profile": "media-catalog",
+  "major": 1,
+  "feature": "files",
+  "about": "Proposed. Named exchanges for the files feature. Each request is sent to the base address with the key; each response is the answer a service gives. Every value is invented. A response with body_bytes stands for audio of that many bytes.",
+  "exchanges": [
+    {
+      "name": "connection-with-files",
+      "request": {
+        "method": "GET",
+        "path": "/connection"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "format": "media-connection",
+          "version": 1,
+          "name": "Household audio",
+          "profiles": [
+            {
+              "id": "media-catalog",
+              "major": 1,
+              "features": [
+                "covers",
+                "listeners",
+                "per-part",
+                "files"
+              ]
+            },
+            {
+              "id": "listening-reports",
+              "major": 1,
+              "features": []
+            }
+          ],
+          "grants": [
+            "catalog",
+            "files",
+            "listening"
+          ]
+        }
+      }
+    },
+    {
+      "name": "source-with-files",
+      "request": {
+        "method": "GET",
+        "path": "/sources"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "sources": [
+            {
+              "id": "shelf",
+              "name": "Home bookshelf",
+              "kinds": [
+                "audiobook"
+              ],
+              "icon": false,
+              "files": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "title-with-files",
+      "request": {
+        "method": "GET",
+        "path": "/items/item-17"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "item-17",
+          "source": "shelf",
+          "kind": "audiobook",
+          "title": "The Lantern Boat",
+          "availability": "available",
+          "layouts": [
+            "single",
+            "per_part"
+          ],
+          "files": true,
+          "duration_seconds": 5411.6,
+          "duration_precision": "exact",
+          "listeners": [
+            {
+              "id": "listener-1",
+              "label": "Sam"
+            }
+          ],
+          "parts_count": 3,
+          "parts": [
+            {
+              "number": 1,
+              "title": "Opening Credits",
+              "duration_seconds": 11.6
+            },
+            {
+              "number": 2,
+              "title": "Chapter 1",
+              "duration_seconds": 1800
+            },
+            {
+              "number": 3,
+              "title": "Chapter 2",
+              "duration_seconds": 3600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "files",
+      "request": {
+        "method": "GET",
+        "path": "/items/item-17/files"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "files": [
+            {
+              "id": "f1",
+              "number": 1,
+              "content_type": "audio/mpeg",
+              "size_bytes": 28985600,
+              "duration_seconds": 1811.6,
+              "start_seconds": 0,
+              "etag": "\"e1\""
+            },
+            {
+              "id": "f2",
+              "number": 2,
+              "content_type": "audio/mpeg",
+              "size_bytes": 57600000,
+              "duration_seconds": 3600,
+              "start_seconds": 1811.6,
+              "etag": "\"e2\""
+            }
+          ],
+          "chapters": [
+            {
+              "number": 1,
+              "title": "Opening Credits",
+              "start_seconds": 0,
+              "duration_seconds": 11.6
+            },
+            {
+              "number": 2,
+              "title": "Chapter 1",
+              "start_seconds": 11.6,
+              "duration_seconds": 1800
+            },
+            {
+              "number": 3,
+              "title": "Chapter 2",
+              "start_seconds": 1811.6,
+              "duration_seconds": 3600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "file-bytes",
+      "request": {
+        "method": "GET",
+        "path": "/items/item-17/files/f1"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "audio/mpeg",
+          "Content-Length": "28985600",
+          "ETag": "\"e1\"",
+          "Accept-Ranges": "bytes"
+        },
+        "body_bytes": 28985600
+      }
+    },
+    {
+      "name": "file-range",
+      "request": {
+        "method": "GET",
+        "path": "/items/item-17/files/f1",
+        "headers": {
+          "Range": "bytes=0-1023"
+        }
+      },
+      "response": {
+        "status": 206,
+        "headers": {
+          "Content-Type": "audio/mpeg",
+          "Content-Length": "1024",
+          "Content-Range": "bytes 0-1023/28985600",
+          "ETag": "\"e1\"",
+          "Accept-Ranges": "bytes"
+        },
+        "body_bytes": 1024
+      }
+    },
+    {
+      "name": "refused-range",
+      "request": {
+        "method": "GET",
+        "path": "/items/item-17/files/f1",
+        "headers": {
+          "Range": "bytes=99999999-"
+        }
+      },
+      "response": {
+        "status": 416,
+        "headers": {
+          "Content-Range": "bytes */28985600"
+        },
+        "body": {
+          "error": "range_not_satisfiable"
+        }
+      }
+    },
+    {
+      "name": "refused-no-files-grant",
+      "request": {
+        "method": "GET",
+        "path": "/items/item-17/files",
+        "key": "catalog-only-key"
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "not_granted"
+        }
+      }
+    },
+    {
+      "name": "files-waiting",
+      "request": {
+        "method": "GET",
+        "path": "/items/item-21/files"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "Retry-After": "3"
+        },
+        "body": {
+          "error": "files_unavailable",
+          "message": "The service fetches one file at a time and this one is waiting its turn. Ask again shortly.",
+          "state": "waiting",
+          "ahead": 2
+        }
+      }
+    },
+    {
+      "name": "files-downloading",
+      "request": {
+        "method": "GET",
+        "path": "/items/item-20/files"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "Retry-After": "3"
+        },
+        "body": {
+          "error": "files_unavailable",
+          "message": "The service is downloading this file now. Ask again shortly.",
+          "state": "downloading",
+          "ahead": 0,
+          "received_bytes": 104857600,
+          "total_bytes": 373293056
+        }
+      }
+    },
+    {
+      "name": "refused-cannot-download",
+      "request": {
+        "method": "GET",
+        "path": "/items/item-18/files"
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "files_unavailable",
+          "message": "This account may not download from the library server."
+        }
+      }
+    }
+  ]
+}
