@@ -178,13 +178,16 @@ async fn a_new_self_name_at_a_named_address_is_asked_about_before_it_gets_the_na
 
 #[tokio::test(start_paused = true)]
 async fn the_view_shows_what_each_speaker_is_sent_and_how_fast_it_reads_and_can_end_a_stream() {
+    // Loopback skips reverse DNS while both readers are idle during the Activity request.
+    // With paused time, resolver timeouts can otherwise fill the shared listener's queue.
+    let (kitchen_ip, den_ip) = ("127.0.0.20", "127.0.0.21");
     let h = Harness::new();
     let root = h.root("Test tone");
     let (_, key) = h.branch(&root);
     let (_, token) = h.connect(&root, RootState::Playing);
-    let (kitchen, den, address) = (door(&h, SPEAKER), door(&h, "192.168.1.21"), format!("/s/{key}"));
+    let (kitchen, den, address) = (door(&h, kitchen_ip), door(&h, den_ip), format!("/s/{key}"));
     stays(&kitchen, &address, SAID).await;
-    call(&kitchen, Method::PUT, &format!("/api/v1/speakers/{SPEAKER}"), json!({ "format": "wav" })).await;
+    call(&kitchen, Method::PUT, &format!("/api/v1/speakers/{kitchen_ip}"), json!({ "format": "wav" })).await;
     let feeding = feed(&h, &root);
 
     let (mut own, mut usual) = (ask(&kitchen, Method::GET, &address, SAID).await.into_body(), ask(&den, Method::GET, &address, SAID).await.into_body());
@@ -195,7 +198,7 @@ async fn the_view_shows_what_each_speaker_is_sent_and_how_fast_it_reads_and_can_
     h.tick_after(2 * SECOND);
     let speakers = activity(&kitchen).await["playing"][0]["speakers"].clone();
     let by = |from: &str| speakers.as_array().unwrap().iter().find(|s| s["from"] == from).cloned().unwrap();
-    let (wav, mp3) = (by(SPEAKER), by("192.168.1.21"));
+    let (wav, mp3) = (by(kitchen_ip), by(den_ip));
     assert_eq!((&wav["format"], &mp3["format"]), (&json!("wav"), &json!("mp3")));
     // Both read two seconds' worth in the two seconds measured: the test encoder passes raw sound.
     for speaker in [&wav, &mp3] {
