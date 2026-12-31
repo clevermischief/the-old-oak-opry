@@ -8,7 +8,7 @@ import { call } from "/direct.js";
 const byId = (id) => document.getElementById(id);
 const said = (words) => (byId("status").textContent = words);
 const day = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
-const PROOFS = { heard: "this phone's microphone heard it", told: "a parent heard it", chosen: "chosen by hand" };
+const PROOFS = { heard: "a device's microphone heard it", told: "a parent heard it", chosen: "chosen by hand" };
 
 let direct = { accounts: [], speakers: {}, profiles: {}, music_assignments: {} };
 

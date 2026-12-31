@@ -1,7 +1,7 @@
 {
   "profile": "listening-reports",
   "major": 1,
-  "about": "Proposed. Named exchanges. Each request is sent to the base address with the key; each response is the answer a service gives. Every value is invented.",
+  "about": "Named exchanges. Each request is sent to the base address with the key; each response is the answer a service gives. Every value is invented.",
   "exchanges": [
     {
       "name": "report",

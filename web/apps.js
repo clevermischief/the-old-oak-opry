@@ -70,7 +70,8 @@ function show(listing) {
   byId("apps").replaceChildren(...(rows.length ? rows : [element("p", "No app is connected.", "quiet")]));
   byId("app-where").textContent =
     `In the other program, enter this key and the address of Opry's private door followed by ${listing.path}, ` +
-    `such as http://192.168.1.10:7461${listing.path}. That door is not passed by the proxy.`;
+    `such as http://192.168.1.10:7461${listing.path}. That door is not passed by the proxy. ` +
+    "A Docker installation opens it only when compose.apps.yaml is in use; the installation guide shows how.";
 }
 
 async function load() {

@@ -186,6 +186,57 @@ async function history() {
   }
 }
 
+// ---- whether system usage is recorded ----
+
+let usageOn = true;
+
+function showUsage(on) {
+  usageOn = on;
+  const menu = byId("usage-keep");
+  menu.value = on ? "on" : "off";
+  menu.disabled = false;
+  byId("usage-confirm").hidden = true;
+}
+
+async function recordUsage(on) {
+  const said = byId("usage-said");
+  try {
+    const response = await fetch("/api/v1/stats", { method: "PUT", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: on }) });
+    const answer = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(answer.error || "Opry could not save that.");
+    showUsage(answer.enabled);
+    said.textContent = answer.enabled ? "Saved. Opry records system usage." : "Saved. Opry records no system usage, and has erased what it kept.";
+  } catch (error) {
+    showUsage(usageOn);
+    said.textContent = error.message;
+  }
+}
+
+byId("usage-keep").addEventListener("change", () => {
+  const on = byId("usage-keep").value === "on";
+  byId("usage-said").textContent = "";
+  // Turning it off erases what was recorded, so that asks first.
+  if (on) return void recordUsage(true);
+  byId("usage-confirm").hidden = false;
+  byId("usage-leave").focus();
+});
+byId("usage-leave").addEventListener("click", () => showUsage(usageOn));
+byId("usage-sure").addEventListener("click", () => recordUsage(false));
+
+async function usage() {
+  const said = byId("usage-said");
+  try {
+    const response = await fetch("/api/v1/stats?window=24h", { cache: "no-store" });
+    // Only a super admin sees this card; anyone else is told nothing here.
+    if (response.status === 403) return void (said.textContent = "");
+    if (!response.ok) throw new Error("no answer");
+    showUsage((await response.json()).enabled);
+    said.textContent = "";
+  } catch {
+    said.textContent = "Opry is not answering.";
+  }
+}
+
 // ---- how many recordings the browser plays at once, and its memory ----
 
 let streamLimit = 0; // what Opry last said the limit is; none yet
@@ -320,5 +371,6 @@ remote().catch(err => {
 speakers();
 about();
 history();
+usage();
 loadDirectSync();
 streams();

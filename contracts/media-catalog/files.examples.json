@@ -2,7 +2,7 @@
   "profile": "media-catalog",
   "major": 1,
   "feature": "files",
-  "about": "Proposed. Named exchanges for the files feature. Each request is sent to the base address with the key; each response is the answer a service gives. Every value is invented. A response with body_bytes stands for audio of that many bytes.",
+  "about": "Named exchanges for the files feature. Each request is sent to the base address with the key; each response is the answer a service gives. Every value is invented. A response with body_bytes stands for audio of that many bytes.",
   "exchanges": [
     {
       "name": "connection-with-files",
@@ -83,7 +83,7 @@
             "per_part"
           ],
           "files": true,
-          "duration_seconds": 5411.6,
+          "duration_seconds": 5412,
           "duration_precision": "exact",
           "listeners": [
             {
@@ -96,7 +96,7 @@
             {
               "number": 1,
               "title": "Opening Credits",
-              "duration_seconds": 11.6
+              "duration_seconds": 12
             },
             {
               "number": 2,

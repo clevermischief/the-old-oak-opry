@@ -38,6 +38,7 @@ COPY sound/README.md /usr/local/share/doc/opry/sound/README.md
 # Pre-create /data for the default unprivileged USER (65534:65534) BEFORE VOLUME /data so
 # Docker initializes fresh named volumes with writable 0700 ownership without affecting existing ones.
 RUN install -d -m 0700 -o 1002 -g 100 /run/opry-files \
+ && install -d -m 0700 -o 1002 -g 100 /run/opry-web /run/opry-control \
  && install -d -m 0700 -o 65534 -g 65534 /data
 
 # Only the browser overlay adds two home UDP ports. The private door and the add-on port stay

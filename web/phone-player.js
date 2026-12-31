@@ -23,10 +23,10 @@ export function privateOption(target) {
   const check = document.createElement("input");
   check.type = "checkbox";
   check.autocomplete = "off";
-  label.append(check, document.createTextNode("Private listening on this phone"));
+  label.append(check, document.createTextNode("Private listening on this device"));
   const hint = document.createElement("p");
   hint.className = "hint";
-  hint.textContent = "Skips the finished Activity visit and hides title details from phone controls. Live views and permitted apps can still show playback. The source may keep progress and history.";
+  hint.textContent = "Skips the finished Activity visit and hides title details from media controls. Live views and permitted apps can still show playback. The source may keep progress and history.";
   target.before(label, hint);
   return check;
 }

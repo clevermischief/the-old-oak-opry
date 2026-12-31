@@ -58,7 +58,7 @@ def project(folder, https, speaker, install=ROOT):
     empty.touch()
     name = "opry-check-" + secrets.token_hex(6)
 
-    def compose(*args, browser=False, streams=False, pools=False, stdin=None):
+    def compose(*args, browser=False, streams=False, pools=False, apps=False, stdin=None):
         command = ["docker", "compose", "--env-file", str(empty), "-p", name, "-f", "compose.yaml"]
         if browser:
             command.extend(["-f", "compose.browser.yaml"])
@@ -66,6 +66,8 @@ def project(folder, https, speaker, install=ROOT):
             command.extend(["-f", "compose.pools.yaml"])
         if streams:
             command.extend(["-f", "compose.speakers.yaml"])
+        if apps:
+            command.extend(["-f", "compose.apps.yaml"])
         return subprocess.check_output([*command, *args], cwd=install, env=env, input=stdin)
 
     return compose
@@ -76,6 +78,10 @@ def check_ports(compose):
     trunk = pools["trunk"]["environment"]
     if not trunk["OPRY_PHONE_ORIGIN"].startswith("https://") or not trunk["OPRY_PUBLIC_URL"].startswith("http://"):
         raise RuntimeError("The HTTP speaker option must keep the phone origin on HTTPS")
+    connected = json.loads(compose("config", "--format", "json", apps=True))["services"]["trunk"]
+    if connected["environment"]["OPRY_API_ADDR"] != "0.0.0.0:7461" or sorted(
+            (p["host_ip"], p["target"]) for p in connected["ports"]) != [(IP, 7460), (IP, 7461)]:
+        raise RuntimeError("The connected apps option must publish only its own port on the home address")
     seen = set()
     for suffix in ("", "-separate"):
         worker, access = pools["browser" + suffix], pools["web-access" + suffix]

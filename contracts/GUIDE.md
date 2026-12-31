@@ -42,7 +42,7 @@ You answer [`media-catalog`](media-catalog/v1.md). A picker then shows your titl
 [`examples/minimal_catalog.py`](examples/minimal_catalog.py) is exactly that, in one file with no dependencies. Run it, point a picker at it, and you have a working integration to grow from:
 
 ```sh
-python examples/minimal_catalog.py --key my-secret-key --stream https://radio.example/live.mp3
+python examples/minimal_catalog.py --key my-secret-key --stream https://radio.example/streams
 ```
 
 **Then add what you have.** Each of these is optional, and a picker copes without it:
@@ -93,15 +93,15 @@ You answer [`speaker-controller`](speaker-controller/v1.md). A stream server the
 | Call | You do |
 | --- | --- |
 | `GET {base}/speakers` | List the speakers this key may use: `id`, `name`, `online`, `playing`, `stream_url` |
-| `POST {base}/speakers/{id}/play` with `{"stream_url": "..."}` | Make that speaker play that address, over whatever it is doing |
+| `POST {base}/speakers/{id}/play` with `{"stream_url": "..."}` | Make that speaker play that address, over whatever it is doing. If the caller added `"occupancy": "if_idle"` and the speaker is already playing, refuse with `in_use` instead |
 | `POST {base}/speakers/{id}/stop` | Stop that speaker |
 
 [`examples/minimal_controller.py`](examples/minimal_controller.py) answers all three for two pretend speakers and prints what it was asked. Replace the print with your own way of starting a speaker.
 
 - **You do not fetch the address.** The speaker does. That keeps your controller from being used to fetch things for a caller.
 - **`sent` means the command went out,** not that sound was heard.
-- **You do not judge the command.** If the key allows it, send it on. A caller that should not interrupt a speaker reads `playing` first and decides for itself.
-- **Say why you refused,** in one of the codes: `offline`, `not_allowed`, `no_source`, `closed`.
+- **You do not judge the command.** If the key allows it, send it on. The one judgment a caller may ask of you is `"occupancy": "if_idle"`: refuse with `in_use` when the speaker is already playing. A caller may also read `playing` first and decide for itself.
+- **Say why you refused,** in one of the codes: `offline`, `not_allowed`, `no_source`, `closed`, `in_use`.
 - **`stream_url` may be a secret.** Give it only to a key allowed to see it.
 
 ## Asking for a speaker
@@ -121,7 +121,7 @@ A picker or preset tool often checks that an address plays before keeping it. To
 
 - Asks with `HEAD`, then a `GET` that reads at most a few kilobytes and hangs up. 4 KB is enough to tell the format and spot a playlist.
 - Never holds an address open, and never fetches one to keep it ready. It checks again only when a person asks or the address changed.
-- May skip the `GET` for an address a catalog has just given, with its `format`, and check with `HEAD` alone.
+- May skip the `GET` for an address a catalog has just given, with its `content_type`, and check with `HEAD` alone.
 
 **A stream server**
 

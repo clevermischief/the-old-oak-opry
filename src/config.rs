@@ -80,6 +80,9 @@ pub struct Config {
     pub allow_lan_no_auth: bool,
     /// Whether Admin 24h/7d/30d system usage metrics are sampled (`OPRY_METRICS_ENABLED`, default true).
     pub metrics_enabled: bool,
+    /// The home network's own name servers, asked what a listener's address is called (`OPRY_HOME_DNS`).
+    /// Empty asks those this machine lists that are themselves on the home network.
+    pub home_dns: Vec<std::net::IpAddr>,
     /// Interval in minutes for periodic background syncs of direct personal servers (`OPRY_DIRECT_SYNC_MINUTES`, 0 = off).
     pub direct_sync_minutes: u32,
     /// Optional trusted reverse-proxy identity header (`OPRY_AUTH_PROXY_USER_HEADER`), ignored unless peer is in `OPRY_TRUSTED_PROXIES`.
@@ -114,12 +117,16 @@ pub fn from_env(env: &dyn Fn(&str) -> Option<String>) -> Result<Config, String> 
         runtime_env: RuntimeEnv::Development,
         allow_lan_no_auth: false,
         metrics_enabled: true,
+        home_dns: Vec::new(),
         direct_sync_minutes: DEFAULT_DIRECT_SYNC_MINUTES,
         auth_proxy_user_header: get("OPRY_AUTH_PROXY_USER_HEADER"),
         auth_proxy_groups_header: get("OPRY_AUTH_PROXY_GROUPS_HEADER"),
     };
     apply_runtime_options(&get, &mut config)?;
     apply_browser_pools(&get, &mut config)?;
+    if let Some(raw) = get("OPRY_HOME_DNS") {
+        config.home_dns = crate::hostnames::home_servers(&raw)?;
+    }
     validate_auth_guard(&config)?;
     configure_transport(env, &mut config)?;
     Ok(config)

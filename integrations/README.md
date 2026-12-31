@@ -14,4 +14,4 @@ The set identifies a combination tested together. Each integration starts at rev
 
 For example, if one website renames a button after set 1 ships, set 2 can contain one integration at revision 2 and the rest at revision 1. A release that only changes unrelated Opry features keeps the same set.
 
-Opry 0.1.0 embeds these definitions at build time. The manifest checks the contents during testing. It does not authorize runtime downloads or install code. Installing a household definition is a separate workflow.
+Opry embeds these definitions at build time. The manifest checks the contents during testing. It does not authorize runtime downloads or install code. Installing a household definition is a separate workflow.

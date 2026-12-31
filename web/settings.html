@@ -60,7 +60,7 @@
     <label><input type="radio" name="theme" value="light">Light</label>
     <label><input type="radio" name="theme" value="dark">Dark</label>
   </fieldset>
-  <p class="hint">Auto follows this phone's own setting. The choice is kept on this phone only.</p>
+  <p class="hint">Auto follows this device's own setting. The choice is kept on this device only.</p>
 </section>
 
 <section class="card" data-require-cap="manage_integrations" aria-labelledby="browser-heading">
@@ -172,6 +172,18 @@
 <section class="card" id="stats-card" data-require-cap="view_stats" aria-labelledby="stats-heading">
   <h2 id="stats-heading">System usage</h2>
   <p class="hint">View 24-hour, 7-day, and 30-day peak, median, and P95 usage for streams, bandwidth, memory, and HTTP health.</p>
+  <label>Record system usage
+    <select id="usage-keep" disabled>
+      <option value="on">On</option>
+      <option value="off">Off</option>
+    </select>
+  </label>
+  <div id="usage-confirm" class="confirm" role="group" hidden>
+    <p>Turn system usage off? Everything Opry has recorded about it is erased now.</p>
+    <div class="pair"><button id="usage-leave" type="button">Leave it on</button><button id="usage-sure" class="danger-fill" type="button">Turn off and erase</button></div>
+  </div>
+  <p id="usage-said" class="hint" role="status">Loading…</p>
+  <p class="hint">These are counts and measurements only. They never include titles or who listened.</p>
   <div class="actions"><a class="button" href="/stats">Open system usage</a></div>
 </section>
 

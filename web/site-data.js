@@ -59,7 +59,7 @@ function row(site, report) {
     const messages = {
       forget: "Forget this website on this browser? Everyone who uses it here may need to sign in again.",
       manual: "Keep sign-ins and cancel any removal that has not started?",
-      on_close: "Remove data when the household browser closes? It can close when idle. Closing this phone page or one tab does not count.",
+      on_close: "Remove data when the household browser closes? It can close when idle. Closing this page or one tab does not count.",
       inactive: "Remove data after " + change.minutes + " minutes without use? Playback and deliberate use renew this time. Background sync does not."
     };
     panel.replaceChildren(node("p", messages[action]), node("p", site.domain + " and all its subdomains on " + report.pool + "."));
@@ -158,7 +158,7 @@ async function load(change) {
 }
 
 async function start(me) {
-  el("security-transport").textContent = (location.protocol === "https:" ? "This phone uses HTTPS." : "This connection uses HTTP. Avoid entering secrets.") +
+  el("security-transport").textContent = (location.protocol === "https:" ? "This connection uses HTTPS." : "This connection uses HTTP. Avoid entering secrets.") +
     (me.auth_mode === "local-owner" ? " Local owner testing is enabled. No phone sign-in is required." : " Review signed-in devices under Your account.") +
     (me.trusted_proxy ? " A trusted proxy can read the connection." : " No forwarded addresses are trusted.") +
     (me.http_speakers ? " The separate HTTP speaker port exposes audio and address keys to anyone monitoring it." : "");

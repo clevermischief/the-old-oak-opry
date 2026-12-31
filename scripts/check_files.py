@@ -102,7 +102,7 @@ def check_original(door, title, listing, number, path, listener=None):
 
 
 def shelf(folder):
-    # Served under a base path, as at home, and connected without it, as the household has it.
+    # Served under a base path and connected without it, as a household may have it.
     run = ["docker", "run", "-d", "--rm", "-p", "127.0.0.1::80", "-e", "ROUTER_BASE_PATH=/audiobookshelf"]
     cid = subprocess.check_output(run + ["--mount", f"type=bind,source={folder},target=/audiobooks,readonly", SHELF], text=True).strip()
     base = "http://" + subprocess.check_output(["docker", "port", cid, "80/tcp"], text=True).strip().splitlines()[0]
@@ -178,7 +178,7 @@ def utc(seconds_ago):
 
 
 def check_report_pair(door, shelf_base, keys, title, listener):
-    """As at home: credits, then into the next chapter, reported about 15 s apart. The first
+    """As in real listening: credits, then into the next chapter, reported about 15 s apart. The first
     write stamps the server's own last update later than the second report's end."""
     def report(rid, started, ended, start, end):
         body = {"id": rid, "listener": listener, "started_at": utc(started), "ended_at": utc(ended), "from_seconds": start, "to_seconds": end,

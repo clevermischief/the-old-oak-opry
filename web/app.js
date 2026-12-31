@@ -172,7 +172,7 @@ async function copy(text, line = toast) {
     await navigator.clipboard.writeText(text);
     line.textContent = "Address copied.";
   } catch {
-    line.textContent = "This phone would not copy it. Open the address, then select and copy it.";
+    line.textContent = "This device would not copy it. Open the address, then select and copy it.";
   }
 }
 

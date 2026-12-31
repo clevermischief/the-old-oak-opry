@@ -20,6 +20,8 @@ services:
       context: .
       dockerfile: browser/Dockerfile
       target: stock-chrome
+      args:
+        OPRY_BROWSER_BASE: ${OPRY_BROWSER_BASE:-household-browser}
     user: "1002:100"
     init: true
     stop_grace_period: 20s

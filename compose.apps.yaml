@@ -1,0 +1,9 @@
+# Optional HTTP port for connected apps on the home network. See INSTALL.md before adding it.
+services:
+  trunk:
+    environment:
+      OPRY_API_ADDR: 0.0.0.0:7461
+    ports:
+      - host_ip: ${OPRY_BIND_IP:?Set the private host address}
+        published: "${OPRY_APPS_PORT:-7461}"
+        target: 7461

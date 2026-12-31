@@ -4,7 +4,7 @@ pub mod routes;
 pub mod sampler;
 mod sys;
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
@@ -110,7 +110,7 @@ pub struct SparkSeries {
 /// Shared runtime counters fed by HTTP middleware, auth service, and streams.
 #[derive(Clone)]
 pub struct Collector {
-    pub enabled: bool,
+    enabled: Arc<AtomicBool>,
     http_requests: Arc<AtomicU64>,
     http_5xx: Arc<AtomicU64>,
     http_latencies_ms: Arc<Mutex<Vec<f64>>>,
@@ -128,7 +128,7 @@ impl Default for Collector {
 impl Collector {
     pub fn new(enabled: bool, auth_failures: Arc<AtomicU64>, auth_lockouts: Arc<AtomicU64>) -> Self {
         Self {
-            enabled,
+            enabled: Arc::new(AtomicBool::new(enabled)),
             http_requests: Arc::new(AtomicU64::new(0)),
             http_5xx: Arc::new(AtomicU64::new(0)),
             http_latencies_ms: Arc::new(Mutex::new(Vec::new())),
@@ -138,9 +138,20 @@ impl Collector {
         }
     }
 
+    /// Whether usage is being sampled now.
+    pub fn enabled(&self) -> bool {
+        self.enabled.load(Ordering::Relaxed)
+    }
+
+    /// Starts or stops sampling. What was counted while it was off, or before it stopped, is dropped.
+    pub fn set_enabled(&self, on: bool) {
+        self.enabled.store(on, Ordering::Relaxed);
+        let _ = self.take_interval();
+    }
+
     /// Records one completed HTTP request's status class and latency (never logs paths or PII).
     pub fn record_http(&self, status: u16, elapsed_ms: f64) {
-        if !self.enabled {
+        if !self.enabled() {
             return;
         }
         self.http_requests.fetch_add(1, Ordering::Relaxed);
@@ -163,6 +174,30 @@ impl Collector {
         let (rss, cpu) = self.proc_sampler.sample();
         (reqs, errs, p95, fails, locks, rss, cpu)
     }
+}
+
+/// Where a super admin's own choice is kept. It wins over the installation's setting.
+const CHOICE: &str = "metrics_choice";
+
+/// What a super admin chose on the Settings page, if anyone has chosen.
+pub fn chosen(db: &Db) -> Option<bool> {
+    match db.meta_get(CHOICE).ok().flatten()?.as_str() {
+        "on" => Some(true),
+        "off" => Some(false),
+        _ => None,
+    }
+}
+
+/// Takes a super admin's choice. Turning sampling off erases every rollup kept so far.
+pub fn choose(db: &Db, collector: &Collector, on: bool) -> std::io::Result<()> {
+    db.meta_set(CHOICE, if on { "on" } else { "off" })?;
+    collector.set_enabled(on);
+    if !on {
+        for bucket in [MetricBucket::OneMinute, MetricBucket::FifteenMinutes, MetricBucket::OneHour] {
+            db.prune_metrics(bucket, i64::MAX)?;
+        }
+    }
+    Ok(())
 }
 
 /// Computes `(current, median, p95, peak)` from ordered sample values (oldest first).

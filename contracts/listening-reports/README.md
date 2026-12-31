@@ -1,6 +1,6 @@
-# listening-reports (proposed)
+# listening-reports, major 1
 
-**Proposed.** Answered by an initial service implementation; becomes major 1 once a caller has also been built and verified against it.
+**In use.** A first service answers it and a first caller sends it.
 
 A catalog service whose titles are also heard elsewhere (a copy on a portable player or offline device) is told what was heard, so the place the audio came from can keep its own stats, positions and yearly summaries. It is answered beside `media-catalog` on the same base.
 

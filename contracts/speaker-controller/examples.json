@@ -35,6 +35,11 @@
       "name": "refused-no-source",
       "request": { "method": "POST", "path": "/speakers/speaker-1/play", "body": { "stream_url": "https://audio.example/s/unknown00" } },
       "response": { "status": 404, "body": { "error": "no_source" } }
+    },
+    {
+      "name": "refused-in-use",
+      "request": { "method": "POST", "path": "/speakers/speaker-1/play", "body": { "stream_url": "https://audio.example/s/k3P9xQ2a", "occupancy": "if_idle" } },
+      "response": { "status": 409, "body": { "error": "in_use" } }
     }
   ]
 }

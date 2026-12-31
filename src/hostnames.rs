@@ -2,6 +2,8 @@
 //!
 //! Opry asks only a name server that is itself on the home network, and only about an address
 //! on the home network. An answer is kept in memory for a few minutes and never written down.
+//! A name server on Opry's own machine is not asked: it passes questions on to servers Opry
+//! cannot see. A household whose machine lists only such a server names its own (`OPRY_HOME_DNS`).
 
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
@@ -26,15 +28,37 @@ fn remembered() -> &'static Mutex<Remembered> {
     KEPT_NAMES.get_or_init(Mutex::default)
 }
 
-/// The name servers this machine is set up with that are on the home network or on this machine.
+/// The name servers the household named for this, if it named any.
+static NAMED: OnceLock<Vec<SocketAddr>> = OnceLock::new();
+
+/// Reads the household's own list (`OPRY_HOME_DNS`): up to three addresses on the home network.
+pub fn home_servers(raw: &str) -> Result<Vec<IpAddr>, String> {
+    let wrong = || "OPRY_HOME_DNS lists up to three name servers on the home network, as private addresses separated by commas".to_owned();
+    let servers = raw.split(',').map(str::trim).filter(|s| !s.is_empty()).map(|s| s.parse::<IpAddr>().map_err(|_| wrong())).collect::<Result<Vec<_>, _>>()?;
+    if servers.is_empty() || servers.len() > 3 || !servers.iter().all(|ip| at_home(*ip)) {
+        return Err(wrong());
+    }
+    Ok(servers)
+}
+
+/// Takes up the household's own name servers, once, as the bridge starts.
+pub fn configure(servers: &[IpAddr]) {
+    let _ = NAMED.set(servers.iter().map(|ip| SocketAddr::new(*ip, 53)).collect());
+}
+
+/// The name servers to ask: the household's own list, or else those this machine is set up
+/// with that are themselves on the home network.
 fn resolvers() -> &'static [SocketAddr] {
+    if let Some(named) = NAMED.get().filter(|named| !named.is_empty()) {
+        return named;
+    }
     static FOUND: OnceLock<Vec<SocketAddr>> = OnceLock::new();
     FOUND.get_or_init(|| std::fs::read_to_string(RESOLVERS).map(|text| listed(&text)).unwrap_or_default())
 }
 
 fn listed(text: &str) -> Vec<SocketAddr> {
     let servers = text.lines().filter_map(|line| line.trim().strip_prefix("nameserver")).filter_map(|rest| rest.trim().parse::<IpAddr>().ok());
-    servers.filter(|ip| at_home(*ip) || ip.is_loopback()).take(3).map(|ip| SocketAddr::new(ip, 53)).collect()
+    servers.filter(|ip| at_home(*ip)).take(3).map(|ip| SocketAddr::new(ip, 53)).collect()
 }
 
 /// Whether an address is one a home network gives out, and never one on the internet.
@@ -196,10 +220,19 @@ mod tests {
     #[test]
     fn only_a_name_server_at_home_is_asked() {
         let found = listed("# made by the system\nnameserver 8.8.8.8\nnameserver 10.10.10.1\n nameserver 127.0.0.11 \nnameserver fd00::1\nsearch home.arpa\n");
-        let wanted: Vec<SocketAddr> = ["10.10.10.1:53", "127.0.0.11:53", "[fd00::1]:53"].iter().map(|s| s.parse().unwrap()).collect();
-        assert_eq!(found, wanted);
+        let wanted: Vec<SocketAddr> = ["10.10.10.1:53", "[fd00::1]:53"].iter().map(|s| s.parse().unwrap()).collect();
+        assert_eq!(found, wanted, "a server on this machine passes questions on, so it is not asked");
         assert!(at_home("192.168.1.20".parse().unwrap()) && at_home("fe80::1".parse().unwrap()));
         assert!(!at_home("203.0.113.9".parse().unwrap()) && !at_home("2001:db8::1".parse().unwrap()));
+    }
+
+    #[test]
+    fn a_household_names_only_name_servers_at_home() {
+        let named: Vec<IpAddr> = ["192.168.1.1", "fd00::53"].iter().map(|s| s.parse().unwrap()).collect();
+        assert_eq!(home_servers(" 192.168.1.1, fd00::53 "), Ok(named));
+        for wrong in ["", " , ", "1.1.1.1", "192.168.1.1,8.8.8.8", "127.0.0.1", "router.home.arpa", "10.0.0.1,10.0.0.2,10.0.0.3,10.0.0.4"] {
+            assert!(home_servers(wrong).is_err(), "{wrong:?} is not a list of name servers at home");
+        }
     }
 
     #[test]

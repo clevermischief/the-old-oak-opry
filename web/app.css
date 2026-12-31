@@ -63,7 +63,7 @@ body:has(.page.wide) .bar, body:has(.page.wide) .notices { max-width: 64.5rem; }
 .icon { width: 1.4rem; height: 1.4rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (min-width: 48rem) {
   .tabs { order: -1; border: 0; border-block-end: 1px solid var(--border); background: var(--surface-page); padding: 0; }
-  .tabs a { grid-auto-flow: column; gap: var(--space-2); font-size: var(--text-s); min-height: var(--control); }
+  .tabs a { grid-auto-flow: column; justify-content: center; gap: var(--space-2); font-size: var(--text-s); min-height: var(--control); }
 }
 
 /* ---- buttons ---- */

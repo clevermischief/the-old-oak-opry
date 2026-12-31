@@ -21,8 +21,8 @@ pub fn report_examples() -> Value {
     pinned("contracts/listening-reports/examples.json", REPORTS_PINNED)
 }
 
-const FILES_PINNED: u64 = 0x43f0_8c72_3097_c684;
-const REPORTS_PINNED: u64 = 0x17ea_9f12_2d57_bb98;
+const FILES_PINNED: u64 = 0xbe72_324e_3b25_215c;
+const REPORTS_PINNED: u64 = 0x439f_6607_d89c_9bbc;
 
 /// Turns one of an app's switches on or off on the private door, as the Settings page does.
 pub async fn switch(f: &Fixture, field: &str, on: bool) {

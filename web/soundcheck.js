@@ -145,7 +145,7 @@ let reporting = false;
 function stopListening(words) {
   stop?.();
   stop = null;
-  byId("listen").textContent = "Listen with this phone";
+  byId("listen").textContent = "Listen with this device";
   byId("level").hidden = true;
   byId("listen-status").textContent = words;
 }
@@ -170,9 +170,9 @@ byId("listen").addEventListener("click", async () => {
     stop = await listen(formats, heard, (loud) => (byId("level").value = Math.min(1, loud * 8)));
     byId("listen").textContent = "Stop listening";
     byId("level").hidden = false;
-    byId("listen-status").textContent = "Listening. Start the check on the speaker and hold the phone near it.";
+    byId("listen-status").textContent = "Listening. Start the check on the speaker and hold this device near it.";
   } catch {
-    stopListening("This phone did not allow the microphone. Answer by hand instead.");
+    stopListening("This device did not allow the microphone. Answer by hand instead.");
   }
 });
 window.addEventListener("opry-speakers", refresh);

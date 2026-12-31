@@ -19,6 +19,9 @@ services:
       OPRY_HOME_NETWORKS: ${OPRY_HOME_NETWORKS:?Set the allowed home network}
       OPRY_PUBLIC_URL: https://${OPRY_HOST:?Set the home DNS name}:${OPRY_HTTPS_PORT:-7460}
       OPRY_PHONE_ORIGIN: https://${OPRY_HOST:?Set the home DNS name}:${OPRY_HTTPS_PORT:-7460}
+      OPRY_ACTIVITY_DAYS: ${OPRY_ACTIVITY_DAYS:-30}
+      OPRY_METRICS_ENABLED: ${OPRY_METRICS_ENABLED:-1}
+      OPRY_HOME_DNS: ${OPRY_HOME_DNS:-}
     ports:
       - host_ip: ${OPRY_BIND_IP:?Set the private host address}
         published: "${OPRY_HTTPS_PORT:-7460}"

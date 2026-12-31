@@ -218,7 +218,7 @@ async fn a_finished_song_is_scrobbled_and_a_partly_heard_one_is_not() {
     assert!(scrobble.contains("id=s1") && scrobble.contains("submission=true") && scrobble.contains("time=1796493630000"), "{scrobble}");
 }
 
-/// As at home: credits, then into the next chapter, two reports about 15 seconds apart. The
+/// As in real listening: credits, then into the next chapter, two reports about 15 seconds apart. The
 /// server stamps Opry's first write with its own clock, later than the second report's end,
 /// and a slow server does not yet show that write when Opry reads it back.
 #[tokio::test]

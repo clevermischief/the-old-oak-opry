@@ -13,7 +13,8 @@
         "summary": "What this service is and what this key may do",
         "responses": {
           "200": { "description": "The connection", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Connection" } } } },
-          "401": { "$ref": "#/components/responses/Refusal" }
+          "401": { "$ref": "#/components/responses/Refusal" },
+          "429": { "$ref": "#/components/responses/Refusal" }
         }
       }
     },
@@ -29,7 +30,8 @@
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Refusal" }
+          "401": { "$ref": "#/components/responses/Refusal" },
+          "429": { "$ref": "#/components/responses/Refusal" }
         }
       }
     },
@@ -37,7 +39,7 @@
       "get": {
         "summary": "A source's icon",
         "parameters": [{ "$ref": "#/components/parameters/Id" }],
-        "responses": { "200": { "$ref": "#/components/responses/Picture" }, "404": { "$ref": "#/components/responses/Refusal" } }
+        "responses": { "200": { "$ref": "#/components/responses/Picture" }, "401": { "$ref": "#/components/responses/Refusal" }, "404": { "$ref": "#/components/responses/Refusal" }, "429": { "$ref": "#/components/responses/Refusal" } }
       }
     },
     "/items": {
@@ -61,7 +63,8 @@
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Refusal" }
+          "401": { "$ref": "#/components/responses/Refusal" },
+          "429": { "$ref": "#/components/responses/Refusal" }
         }
       }
     },
@@ -71,7 +74,9 @@
         "parameters": [{ "$ref": "#/components/parameters/Id" }],
         "responses": {
           "200": { "description": "The title", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ItemDetail" } } } },
-          "404": { "$ref": "#/components/responses/Refusal" }
+          "401": { "$ref": "#/components/responses/Refusal" },
+          "404": { "$ref": "#/components/responses/Refusal" },
+          "429": { "$ref": "#/components/responses/Refusal" }
         }
       }
     },
@@ -79,7 +84,7 @@
       "get": {
         "summary": "A title's cover",
         "parameters": [{ "$ref": "#/components/parameters/Id" }],
-        "responses": { "200": { "$ref": "#/components/responses/Picture" }, "404": { "$ref": "#/components/responses/Refusal" } }
+        "responses": { "200": { "$ref": "#/components/responses/Picture" }, "401": { "$ref": "#/components/responses/Refusal" }, "404": { "$ref": "#/components/responses/Refusal" }, "429": { "$ref": "#/components/responses/Refusal" } }
       }
     },
     "/items/{id}/streams": {
@@ -104,15 +109,18 @@
         "responses": {
           "200": { "$ref": "#/components/responses/Streams" },
           "400": { "$ref": "#/components/responses/Refusal" },
+          "401": { "$ref": "#/components/responses/Refusal" },
           "404": { "$ref": "#/components/responses/Refusal" },
-          "409": { "$ref": "#/components/responses/Refusal" }
+          "409": { "$ref": "#/components/responses/Refusal" },
+          "429": { "$ref": "#/components/responses/Refusal" },
+          "503": { "$ref": "#/components/responses/Refusal" }
         }
       }
     },
     "/streams": {
       "get": {
         "summary": "Every existing address of the titles this key may see",
-        "responses": { "200": { "$ref": "#/components/responses/Streams" }, "401": { "$ref": "#/components/responses/Refusal" } }
+        "responses": { "200": { "$ref": "#/components/responses/Streams" }, "401": { "$ref": "#/components/responses/Refusal" }, "429": { "$ref": "#/components/responses/Refusal" }, "503": { "$ref": "#/components/responses/Refusal" } }
       }
     }
   },
@@ -227,7 +235,7 @@
         "type": "object",
         "required": ["error"],
         "properties": {
-          "error": { "type": "string", "enum": ["invalid", "key_invalid", "not_granted", "not_found", "listener_unavailable", "unavailable"] },
+          "error": { "type": "string", "enum": ["invalid", "key_invalid", "not_granted", "not_found", "listener_unavailable", "rate_limited", "unavailable"] },
           "message": { "type": "string" }
         }
       }

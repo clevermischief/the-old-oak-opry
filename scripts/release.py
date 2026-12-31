@@ -1,11 +1,13 @@
 """Prepare or verify the source and Linux downloads for an explicitly reviewed public commit."""
 
 import argparse
+from datetime import datetime, timezone
 import io
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import struct
 import subprocess
 import tarfile
 import tomllib
@@ -20,13 +22,23 @@ def git(root: Path, *args: str) -> bytes:
     return subprocess.check_output(["git", *args], cwd=root)
 
 
+def release_heading(changelog: str) -> str:
+    lines = iter(changelog.splitlines())
+    heading = next((line for line in lines if line.startswith("## ")), "")
+    if heading.strip() == "## Unreleased":
+        heading = next((line for line in lines if line.strip()), "")
+        if not heading.startswith("## "):
+            raise ValueError("Move pending changes into the release notes before tagging")
+    return heading
+
+
 def candidate(root: Path, revision: str) -> str:
     if not re.fullmatch("[0-9a-f]{40}", revision) or git(root, "rev-parse", "HEAD").decode().strip() != revision:
         raise ValueError("Check out the reviewed full public commit")
     if git(root, "status", "--porcelain", "--untracked-files=all") or not git(root, "ls-files", "ARCHITECTURE.md"):
         raise ValueError("Use a clean public checkout")
     version = tomllib.loads(read(root, "Cargo.toml").decode())["package"]["version"]
-    heading = next((line for line in read(root, "CHANGELOG.md").decode().splitlines() if line.startswith("## ")), "")
+    heading = release_heading(read(root, "CHANGELOG.md").decode())
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or not heading.startswith(f"## {version} "):
         raise ValueError("Check the release version and heading")
     tag = f"refs/tags/v{version}"
@@ -126,12 +138,33 @@ def check_bundle(root: Path, data: bytes, version: str, revision: str, arch: str
         raise ValueError("Incomplete or incorrect inner checksums")
 
 
+def source_archive(root: Path, version: str, revision: str) -> bytes:
+    # A zip entry stores local time. Archive in UTC so a download never shows the build machine's time zone.
+    return subprocess.check_output(["git", "archive", "--format=zip", f"--prefix=opry-{version}/", revision],
+                                   cwd=root, env={**os.environ, "TZ": "UTC"})
+
+
+def zone_seconds(entry: zipfile.ZipInfo) -> float:
+    """Return how far an entry's stored local time is from its UTC timestamp field."""
+    extra = entry.extra
+    while len(extra) >= 4:
+        tag, size = struct.unpack("<HH", extra[:4])
+        if tag == 0x5455 and size >= 5 and extra[4] & 1:
+            utc = struct.unpack("<i", extra[5:9])[0]
+            return datetime(*entry.date_time, tzinfo=timezone.utc).timestamp() - utc
+        extra = extra[4 + size:]
+    raise ValueError(f"No UTC timestamp for {entry.filename}")
+
+
 def check_source(root: Path, data: bytes, version: str, revision: str) -> None:
     prefix = f"opry-{version}/"
     expected = {prefix + path.decode() for path in git(root, "ls-tree", "-r", "--name-only", "-z", revision).split(b"\0") if path}
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         if archive.comment != revision.encode() or len(set(archive.namelist())) != len(archive.namelist()):
             raise ValueError("Wrong source commit or repeated archive name")
+        # Stored times have a two-second resolution. Any larger gap is a time zone offset.
+        if any(abs(zone_seconds(entry)) > 2 for entry in archive.infolist()):
+            raise ValueError("Source archive records a local time zone. Build it in UTC")
         folders = {str(parent) + "/" for path in expected for parent in PurePosixPath(path).parents if str(parent) != "."}
         check_paths(set(archive.namelist()), expected | folders)
         for path in expected:
@@ -169,7 +202,7 @@ def main() -> None:
         if folder.exists() or git(root, "ls-files", "--others") or "OPRY_RUST_IMAGE" in os.environ:
             parser.error("Use a fresh clone, a new output directory and the pinned compiler image")
         downloads = {name: build_bundle(root, version, args.commit, name, arch) for name, arch in bundles.items()}
-        archive = git(root, "archive", "--format=zip", f"--prefix=opry-{version}/", args.commit)
+        archive = source_archive(root, version, args.commit)
         check_source(root, archive, version, args.commit)
         folder.mkdir()
         downloads[source] = archive

@@ -1,3 +1,6 @@
+# The image that the Chrome step below starts from: the stage in this file, or a published image by digest.
+ARG OPRY_BROWSER_BASE=household-browser
+
 FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends dbus-daemon pulseaudio pulseaudio-utils playerctl xvfb ca-certificates at-spi2-core libjpeg-turbo-progs tzdata \
     fonts-liberation fonts-dejavu-core fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji \
@@ -26,22 +29,28 @@ ADD --checksum=sha256:532edb79c34742f2c1a474581ac519c0bcb9fa0a9428e69aa581334e52
 
 FROM chrome-package-${TARGETARCH} AS chrome-package
 
-# The household builds this target locally. Keep the vendor package and resulting layers local.
-# Resolve the verified package's dependencies without installing a second browser or an update service.
-FROM runtime AS stock-chrome
+# Everything the household browser needs except Chrome itself. Only the package's dependency list is
+# read here, so no file from the vendor package enters this image and it can be shared.
+FROM runtime AS household-browser
 USER root
 RUN --mount=type=bind,from=chrome-package,source=/chrome.deb,target=/tmp/chrome.deb \
     test "$(dpkg-deb -f /tmp/chrome.deb Architecture)" = "$(dpkg --print-architecture)" && \
     apt-get update && \
     apt-get satisfy -y --no-install-recommends "$(dpkg-deb -f /tmp/chrome.deb Depends)" && \
     rm -rf /var/lib/apt/lists/* && \
-    dpkg-deb -x /tmp/chrome.deb / && \
     install -Dm644 /etc/chromium/policies/managed/opry.json /etc/opt/chrome/policies/managed/opry.json && \
     ln -s /run/opry-file-policy/transfer.json /etc/opt/chrome/policies/managed/zz-transfer.json && \
-    ln -sfn /run/opry-file-policy /etc/opt/chrome/policies/recommended && \
-    /opt/google/chrome/google-chrome --version
+    ln -sfn /run/opry-file-policy /etc/opt/chrome/policies/recommended
 COPY --chmod=0755 dist/opry /usr/local/bin/opry
 ENV OPRY_DEFAULT_BROWSER=chrome
+USER 1002:100
+
+# The household adds Chrome on its own machine. Keep the vendor package and the resulting layer local.
+FROM ${OPRY_BROWSER_BASE} AS stock-chrome
+USER root
+RUN --network=none --mount=type=bind,from=chrome-package,source=/chrome.deb,target=/tmp/chrome.deb \
+    dpkg-deb -x /tmp/chrome.deb / && \
+    /opt/google/chrome/google-chrome --version
 USER 1002:100
 
 # The original target remains the default for local checks, including on non-amd64 hosts.

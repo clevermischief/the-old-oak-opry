@@ -236,6 +236,11 @@ async fn check_transport(
     next.run(request).await
 }
 
+/// The private door, for the home network and Opry's own machine only. Its keys are still asked for.
+pub fn private_for_home(private: Router, home: &Policy) -> Router {
+    private.layer(middleware::from_fn_with_state(Arc::new(home.with_loopback()), home_only))
+}
+
 /// Lets a request through only when it comes from inside the home.
 async fn home_only(State(home): State<Arc<Policy>>, ConnectInfo(Peer(peer)): ConnectInfo<Peer>, mut request: Request, next: Next) -> Response {
     let headers = request.headers();

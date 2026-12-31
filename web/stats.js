@@ -95,7 +95,7 @@ async function loadStats(win) {
     }
     const statusText = data.enabled
       ? `${data.samples} samples in the last ${data.window} · metrics stay on even if Activity history is off.`
-      : "Metrics sampling is turned off (OPRY_METRICS_ENABLED=0).";
+      : "System usage is not being recorded. A super admin can turn it on under Settings, in System usage.";
     metaLine.textContent = statusText;
 
     const cards = [

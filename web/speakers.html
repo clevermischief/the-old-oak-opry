@@ -29,18 +29,18 @@
 
 <section class="card" aria-labelledby="how-heading">
   <h2 id="how-heading">Sound check: find the best sound a speaker plays</h2>
-  <p class="hint">Every speaker gets MP3 at 128 kbit/s until it is checked. Play the address below on a speaker. It plays a short signal and 25 seconds of music, best format first: lossless FLAC, lossless WAV, MP3 at 320, then MP3 at 128. Opry cannot hear a speaker, so tell it what came out: let this phone listen, or answer by hand.</p>
+  <p class="hint">Every speaker gets MP3 at 128 kbit/s until it is checked. Play the address below on a speaker. It plays a short signal and 25 seconds of music, best format first: lossless FLAC, lossless WAV, MP3 at 320, then MP3 at 128. Opry cannot hear a speaker, so tell it what came out: let this device listen, or answer by hand.</p>
   <label>Sound check address<input id="check-url" type="text" readonly></label>
   <div class="actions"><button type="button" id="copy-check" class="primary">Copy address</button></div>
   <p class="hint">One address checks every speaker: save it to a speaker preset or player once. A speaker that stops by itself twice is moved to the next format. If it plays but stays silent, tap “I heard nothing” below. Either way, play the address again for the next format.</p>
 </section>
 
 <section class="card" aria-labelledby="listen-heading">
-  <h2 id="listen-heading">Let this phone listen</h2>
-  <div class="actions"><button type="button" id="listen">Listen with this phone</button></div>
+  <h2 id="listen-heading">Let this device listen</h2>
+  <div class="actions"><button type="button" id="listen">Listen with this device</button></div>
   <progress id="level" class="progress" max="1" value="0" aria-label="How loud the room is" hidden></progress>
   <p id="listen-status" class="hint" role="status"></p>
-  <p class="hint">Hold the phone near the speaker and start the check on it. What the microphone hears stays on this phone: it is not recorded, and only which step was heard is sent to Opry.</p>
+  <p class="hint">Hold this device near the speaker and start the check on it. What the microphone hears stays on this device: it is not recorded, and only which step was heard is sent to Opry.</p>
 </section>
 
 <section class="stack" aria-labelledby="checks-heading">

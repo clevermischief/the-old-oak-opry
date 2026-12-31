@@ -14,7 +14,7 @@ const RETAIN_1H_SECS: i64 = 30 * 86_400;
 
 /// Captures one 60-second system usage snapshot and writes bounded 1m / 15m / 1h rollups.
 pub fn sample_once(trunk: &Trunk, collector: &Collector, now: Stamp) {
-    if !collector.enabled {
+    if !collector.enabled() {
         return;
     }
     let act = trunk.activity();
@@ -89,11 +89,9 @@ fn rollup_bucket(db: &Db, src: MetricBucket, dst: MetricBucket, now_ts: i64) {
     let _ = db.upsert_metric(dst, &rolled);
 }
 
-/// Runs the periodic metrics sampler until the trunk closes.
+/// Runs the periodic metrics sampler until the trunk closes. While sampling is off a tick
+/// does nothing, so a super admin can turn it on without a restart.
 pub async fn run(trunk: Trunk, collector: Collector) {
-    if !collector.enabled {
-        return;
-    }
     sample_once(&trunk, &collector, Stamp::now());
     let mut tick = tokio::time::interval(Duration::from_secs(SAMPLE_INTERVAL_SECS));
     tick.tick().await;

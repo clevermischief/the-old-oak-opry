@@ -49,35 +49,9 @@ async fn login(router: &axum::Router, username: &str, secret: &str) -> String {
     res.headers()[SET_COOKIE].to_str().unwrap().split(';').next().unwrap().to_owned()
 }
 
-#[tokio::test]
-async fn stats_reports_exact_median_p95_peak_across_windows_and_refuses_non_admins() {
-    let h = Harness::keeping(opry::store::State { version: 2, api_key: Key::from_value(API_KEY), ..Default::default() }, 0);
+/// A household with a super admin and a group admin, both signed in: the door and their two cookies.
+async fn household(h: &Harness, now: Stamp) -> (axum::Router, String, String) {
     let db = h.trunk.db();
-    let now = Stamp::now();
-
-    // Seed 10 known synthetic rows across all three buckets.
-    for (bucket, step) in [(MetricBucket::OneMinute, 60), (MetricBucket::FifteenMinutes, 900), (MetricBucket::OneHour, 3600)] {
-        for i in 1..=10 {
-            let row = MetricRow {
-                ts: now.0 - (11 - i) * step,
-                active_streams: i as f64,
-                active_listeners: (i * 2) as f64,
-                tx_bytes_per_sec: (i as f64) * 12_500.0, // 100..1000 kbps
-                browser_lanes_used: (i % 4) as f64,
-                ffmpeg_procs: i as f64,
-                dropped_pcm_bytes: 0.0,
-                rss_bytes: Some((i as f64) * 10.0 * 1024.0 * 1024.0), // 10..100 MiB
-                cpu_pct: Some(i as f64 * 5.0),                        // 5..50 %
-                http_req_rate: i as f64,
-                http_err_5xx: 0.0,
-                http_p95_ms: i as f64 * 10.0,
-                auth_failures: 0.0,
-                auth_lockouts: 0.0,
-            };
-            db.upsert_metric(bucket, &row).unwrap();
-        }
-    }
-
     let auth = Arc::new(AuthService::new(db.clone(), RuntimeEnv::Development, Vec::new(), None, None));
     let hash = opry::auth::password::hash_secret("pass-123456").unwrap();
     for (id, name, super_admin, role) in [("u_sup", "sup", true, GroupRole::GroupAdmin), ("u_gadm", "gadm", false, GroupRole::GroupAdmin)] {
@@ -108,6 +82,52 @@ async fn stats_reports_exact_median_p95_peak_across_windows_and_refuses_non_admi
 
     let sup_cookie = login(&router, "sup", "pass-123456").await;
     let gadm_cookie = login(&router, "gadm", "pass-123456").await;
+    (router, sup_cookie, gadm_cookie)
+}
+
+/// Sends a super admin's choice of whether usage is recorded.
+async fn choose(router: &axum::Router, cookie: &str, enabled: bool) -> (StatusCode, Value) {
+    let lan: SocketAddr = "192.168.1.77:5000".parse().unwrap();
+    let body = Body::from(json!({ "enabled": enabled }).to_string());
+    let mut req =
+        Request::builder().method(Method::PUT).uri("/api/v1/stats").header(COOKIE, cookie).header(header::CONTENT_TYPE, "application/json").body(body).unwrap();
+    req.extensions_mut().insert(ConnectInfo(Peer(lan)));
+    let res = router.clone().oneshot(req).await.unwrap();
+    let status = res.status();
+    let raw = res.into_body().collect().await.unwrap().to_bytes();
+    (status, serde_json::from_slice(&raw).unwrap_or(Value::Null))
+}
+
+#[tokio::test]
+async fn stats_reports_exact_median_p95_peak_across_windows_and_refuses_non_admins() {
+    let h = Harness::keeping(opry::store::State { version: 2, api_key: Key::from_value(API_KEY), ..Default::default() }, 0);
+    let db = h.trunk.db();
+    let now = Stamp::now();
+
+    // Seed 10 known synthetic rows across all three buckets.
+    for (bucket, step) in [(MetricBucket::OneMinute, 60), (MetricBucket::FifteenMinutes, 900), (MetricBucket::OneHour, 3600)] {
+        for i in 1..=10 {
+            let row = MetricRow {
+                ts: now.0 - (11 - i) * step,
+                active_streams: i as f64,
+                active_listeners: (i * 2) as f64,
+                tx_bytes_per_sec: (i as f64) * 12_500.0, // 100..1000 kbps
+                browser_lanes_used: (i % 4) as f64,
+                ffmpeg_procs: i as f64,
+                dropped_pcm_bytes: 0.0,
+                rss_bytes: Some((i as f64) * 10.0 * 1024.0 * 1024.0), // 10..100 MiB
+                cpu_pct: Some(i as f64 * 5.0),                        // 5..50 %
+                http_req_rate: i as f64,
+                http_err_5xx: 0.0,
+                http_p95_ms: i as f64 * 10.0,
+                auth_failures: 0.0,
+                auth_lockouts: 0.0,
+            };
+            db.upsert_metric(bucket, &row).unwrap();
+        }
+    }
+
+    let (router, sup_cookie, gadm_cookie) = household(&h, now).await;
 
     // Non-SuperAdmin (even GroupAdmin!) gets 403 Forbidden.
     assert_eq!(req_json(&router, &gadm_cookie, "/api/v1/stats?window=24h").await.0, StatusCode::FORBIDDEN);
@@ -135,4 +155,76 @@ async fn stats_reports_exact_median_p95_peak_across_windows_and_refuses_non_admi
     sampler::sample_once(&h.trunk, &collector, Stamp(now.0 + 60));
     assert!(!db.query_metrics(MetricBucket::OneMinute, now.0).unwrap().is_empty());
     assert!(h.trunk.activity().past.is_empty(), "activity_days=0 still stores zero listening visits");
+}
+
+/// One sample row at a time, as the sampler would have written it.
+fn sample(ts: i64) -> MetricRow {
+    MetricRow {
+        ts,
+        active_streams: 1.0,
+        active_listeners: 1.0,
+        tx_bytes_per_sec: 16_000.0,
+        browser_lanes_used: 0.0,
+        ffmpeg_procs: 1.0,
+        dropped_pcm_bytes: 0.0,
+        rss_bytes: None,
+        cpu_pct: None,
+        http_req_rate: 1.0,
+        http_err_5xx: 0.0,
+        http_p95_ms: 10.0,
+        auth_failures: 0.0,
+        auth_lockouts: 0.0,
+    }
+}
+
+#[tokio::test]
+async fn a_super_admin_turns_usage_off_which_erases_it_and_on_again() {
+    let h = Harness::keeping(opry::store::State { version: 2, api_key: Key::from_value(API_KEY), ..Default::default() }, 0);
+    let db = h.trunk.db();
+    let now = Stamp::now();
+    for bucket in [MetricBucket::OneMinute, MetricBucket::FifteenMinutes, MetricBucket::OneHour] {
+        db.upsert_metric(bucket, &sample(now.0 - 120)).unwrap();
+    }
+    let (router, sup_cookie, gadm_cookie) = household(&h, now).await;
+    assert_eq!(opry::metrics::chosen(db), None, "nobody has chosen yet, so the installation's setting stands");
+
+    // Anyone but a super admin is refused, and nothing changes.
+    assert_eq!(choose(&router, &gadm_cookie, false).await.0, StatusCode::FORBIDDEN);
+    let (_, before) = req_json(&router, &sup_cookie, "/api/v1/stats?window=24h").await;
+    assert_eq!((before["enabled"].as_bool(), before["samples"].as_u64()), (Some(true), Some(1)));
+
+    // Off: the choice is kept, and every rollup is erased at once.
+    assert_eq!(choose(&router, &sup_cookie, false).await, (StatusCode::OK, json!({ "enabled": false })));
+    assert_eq!(opry::metrics::chosen(db), Some(false));
+    for window in ["24h", "7d", "30d"] {
+        let (_, report) = req_json(&router, &sup_cookie, &format!("/api/v1/stats?window={window}")).await;
+        assert_eq!((report["enabled"].as_bool(), report["samples"].as_u64()), (Some(false), Some(0)), "{window}");
+    }
+
+    // On again, without a restart.
+    assert_eq!(choose(&router, &sup_cookie, true).await, (StatusCode::OK, json!({ "enabled": true })));
+    assert_eq!(opry::metrics::chosen(db), Some(true));
+    assert_eq!(req_json(&router, &sup_cookie, "/api/v1/stats?window=24h").await.1["enabled"].as_bool(), Some(true));
+}
+
+#[tokio::test]
+async fn nothing_is_sampled_while_usage_is_off_and_what_was_counted_then_is_dropped() {
+    let h = Harness::keeping(opry::store::State { version: 2, api_key: Key::from_value(API_KEY), ..Default::default() }, 0);
+    let db = h.trunk.db();
+    let now = Stamp::now();
+    // Sign-in failures are counted by the sign-in service whether or not anyone is sampling.
+    let failures = Arc::new(std::sync::atomic::AtomicU64::new(0));
+    let collector = Collector::new(false, failures.clone(), Arc::default());
+    collector.record_http(200, 12.5);
+    failures.fetch_add(3, std::sync::atomic::Ordering::Relaxed);
+    sampler::sample_once(&h.trunk, &collector, now);
+    assert!(db.query_metrics(MetricBucket::OneMinute, 0).unwrap().is_empty(), "off writes nothing");
+
+    opry::metrics::choose(db, &collector, true).unwrap();
+    sampler::sample_once(&h.trunk, &collector, now);
+    let rows = db.query_metrics(MetricBucket::OneMinute, 0).unwrap();
+    assert_eq!((rows.len(), rows[0].http_req_rate, rows[0].auth_failures), (1, 0.0, 0.0), "what happened while it was off is not counted afterwards");
+
+    opry::metrics::choose(db, &collector, false).unwrap();
+    assert!(db.query_metrics(MetricBucket::OneMinute, 0).unwrap().is_empty() && db.query_metrics(MetricBucket::OneHour, 0).unwrap().is_empty());
 }

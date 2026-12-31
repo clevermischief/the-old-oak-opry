@@ -28,6 +28,7 @@ pub(super) async fn trunk(env: Env<'_>) -> Result<(), String> {
     let output = tracing_subscriber::fmt::layer().with_writer(std::io::stderr).with_ansi(false).with_target(false);
     let allowed = tracing_subscriber::filter::Targets::new().with_target("opry", cfg.log_level);
     let _ = tracing_subscriber::registry().with(output.with_filter(allowed)).try_init();
+    crate::hostnames::configure(&cfg.home_dns);
     check_encoder(&cfg.ffmpeg).await?;
     #[cfg(unix)]
     crate::purchases::initialize().map_err(|_| "Could not prepare purchased file storage.".to_owned())?;
@@ -164,7 +165,9 @@ impl Doors {
                 super::complain("First-run setup is open at /setup — open Opry on your phone to create the first super admin.");
             }
         }
-        let collector = crate::metrics::Collector::new(cfg.metrics_enabled, auth_svc.auth_failures.clone(), auth_svc.auth_lockouts.clone());
+        // A super admin's choice on the Settings page wins over the installation's setting.
+        let sampling = crate::metrics::chosen(trunk.db()).unwrap_or(cfg.metrics_enabled);
+        let collector = crate::metrics::Collector::new(sampling, auth_svc.auth_failures.clone(), auth_svc.auth_lockouts.clone());
         let auth = match cfg.auth_mode {
             AuthMode::LocalOwner => AuthPolicy::LocalOwner,
             AuthMode::Required => AuthPolicy::RequiredWithService { api_key: self.api_key, auth: auth_svc },
@@ -175,7 +178,7 @@ impl Doors {
             servers.spawn(serve_http(listener, streams, stopped.clone()));
         }
         let private = api::router_with_sign_in(door(), crate::browser::Controls::new(trunk.clone(), sockets.clone()), cfg.auth_mode == AuthMode::Required);
-        servers.spawn(serve_http(self.private, private, stopped.clone()));
+        servers.spawn(serve_http(self.private, frontdoor::private_for_home(private, &cfg.home), stopped.clone()));
         if let Some(protection) = self.protection {
             let router = frontdoor::protected(front, cfg.home.clone(), protection.proxy);
             let listener = crate::tls::Secure::new(self.front, protection);

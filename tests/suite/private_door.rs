@@ -172,3 +172,31 @@ async fn events_send_the_state_at_once_and_after_every_change() {
     f.h.trunk.close();
     assert!(next_state().await.is_none(), "the event stream should end when the trunk closes");
 }
+
+/// A published private door answers the home network and Opry's own machine, and nobody else,
+/// even with the right key.
+#[tokio::test]
+async fn the_private_door_answers_only_the_home_and_its_own_machine() {
+    let home = opry::homenet::Policy { trusted: Vec::new(), home: opry::homenet::parse_prefixes("192.168.1.0/24").unwrap() };
+    let door = opry::frontdoor::private_for_home(fixture().door, &home);
+    let call = async |from: &str, path: &str, forwarded: bool| {
+        let peer: std::net::SocketAddr = from.parse().unwrap();
+        let mut request = Request::builder().uri(path).header(header::AUTHORIZATION, format!("Bearer {API_KEY}"));
+        if forwarded {
+            request = request.header("x-forwarded-for", "192.168.1.20");
+        }
+        let mut request = request.body(Body::empty()).unwrap();
+        request.extensions_mut().insert(axum::extract::ConnectInfo(opry::net::Peer(peer)));
+        door.clone().oneshot(request).await.unwrap().status()
+    };
+    for from in ["192.168.1.20:5000", "127.0.0.1:5000", "[::1]:5000"] {
+        assert_eq!(call(from, "/v1/info", false).await, StatusCode::OK, "{from}");
+        // The catalog door is reached, and this key does not open it.
+        assert_eq!(call(from, "/apps/v1/connection", false).await, StatusCode::UNAUTHORIZED, "{from}");
+    }
+    for from in ["203.0.113.9:5000", "192.168.2.20:5000", "172.18.0.3:5000"] {
+        assert_eq!(call(from, "/v1/info", false).await, StatusCode::NOT_FOUND, "{from}");
+        assert_eq!(call(from, "/apps/v1/connection", false).await, StatusCode::NOT_FOUND, "{from}");
+    }
+    assert_eq!(call("192.168.1.20:5000", "/v1/info", true).await, StatusCode::NOT_FOUND, "a proxy nobody trusts");
+}

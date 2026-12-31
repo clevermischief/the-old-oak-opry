@@ -16,11 +16,11 @@ Open **Browser** from a fresh tab. The device requires a secure context (HTTPS),
 
 For private home networks where a trusted HTTPS reverse proxy forwards plain HTTP to Opry, an administrator can explicitly set `OPRY_WEBRTC_HTTP_PROXY` to that single private proxy IP. This requires `OPRY_ENV=home`, `OPRY_TRANSPORT` unset, the proxy listed in `OPRY_TRUSTED_PROXIES`, and an exact HTTPS origin (no trailing slash) in `OPRY_PUBLIC_URL`. The proxy must preserve `Host` and `Origin`, overwrite `X-Forwarded-Proto` and `X-Forwarded-For` with single values, and omit `Forwarded`. Note that a terminating HTTP proxy can observe and modify pages, cookies, signaling, and forms; prefer native HTTPS or TLS passthrough.
 
-The trunk verifies the home network boundary and signed-in `Integrations` role before spawning a worker and re-checks authentication, write budgets, and lane controls on every command. The worker communicates over a local pipe with no session headers, enforces ordered sequenced commands, never replays an uncertain command on reconnect, and releases idle slots after 45 seconds. Audio continues streaming through standard speaker addresses.
+The trunk verifies the home network boundary and signed-in `Integrations` role before spawning a worker and re-checks authentication, write budgets, and lane controls on every command. The worker communicates over a local pipe with no session headers, enforces ordered sequenced commands, and never replays an uncertain command on reconnect. The trunk stops a worker and frees its slot after 45 seconds without output from it. Audio continues streaming through standard speaker addresses.
 
 ## Offline verification
 
-Run worker unit tests with `cargo test --locked --manifest-path browser/rtc/Cargo.toml`. To run the networkless end-to-end fixture (after building `browser/secure-input.Dockerfile`), execute from the repository root (append `--home` to also test the reverse-proxy exception):
+Run worker unit tests with `cargo test --locked --manifest-path browser/rtc/Cargo.toml`. To run the networkless end-to-end fixture, first build the fixture image as described in [Check browser input](../README.md#check-browser-input), then execute from the repository root (append `--home` to also test the reverse-proxy exception):
 
 ```sh
 docker run --rm --init --network none --security-opt "seccomp=$PWD/browser/seccomp.json" --shm-size=256m \

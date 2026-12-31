@@ -354,7 +354,7 @@ mod tests {
 
     #[test]
     fn a_place_opry_wrote_counts_from_its_report_not_from_the_server_s_stamp() {
-        // At home: the first report (0 to 16 s) ended at 943, the server stamped its write 987;
+        // With a real server: the first report (0 to 16 s) ended at 943, the server stamped its write 987;
         // the second (16 to 41 s) ended at 969, before that stamp.
         let ours = Ours { last: Some(987), ended: 943, position: 16.0 };
         let server = place(16.0, 987);

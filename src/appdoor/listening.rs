@@ -1,4 +1,4 @@
-//! The catalog door's listening reports, the proposed `listening-reports` profile
+//! The catalog door's listening reports, the `listening-reports` profile
 //! (`contracts/listening-reports/README.md`): a connected app a parent allows says what was
 //! heard of a title, and Opry writes it at the title's own server. Each report id is written
 //! once; a repeat answers 200 and does nothing.

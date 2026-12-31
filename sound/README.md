@@ -2,7 +2,7 @@
 
 `check.pcm` is the music every step of the sound check plays. Opry embeds an edited excerpt of the track credited below. The check uses no recording from a household.
 
-| | |
+| Detail | Value |
 | --- | --- |
 | Piece | "Love Song [instrumental]" by nene |
 | Original WAV SHA-256 | `a7073a9edfebd1856db6afc212dfb93efaa7d0b52cf60f99d6d5e74550438d5d` |

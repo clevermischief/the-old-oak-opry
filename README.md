@@ -22,13 +22,15 @@ The Old Oak Opry is a private household audio bridge. It connects your media ser
 
 ## Requirements
 
-- A 64-bit Linux AMD64 host with Docker Engine, BuildKit, and Docker Compose v2 (`up --wait`). *(Linux ARM64 bundles are also provided as **alpha** and have not yet been tested on physical ARM64 hardware; Windows builds are supported for local Rust development.)*
+- A 64-bit Linux AMD64 host with Docker Engine, BuildKit, and a Docker Compose v2 release that supports `up --wait`. Linux ARM64 bundles are **alpha** and have not yet been tested on physical ARM64 hardware.
 - A private home network with a trusted HTTPS certificate for your host's home DNS name.
 - A phone, tablet, or computer on the same home network for setup and everyday control.
 
 ## Quick start
 
-1. **Download and verify** the latest Linux Compose bundle (or clone this repository and run `sh scripts/build-linux.sh`). See [Install Opry](INSTALL.md#choose-an-installation) for signature and checksum verification commands.
+1. **Download and verify** a [Linux Compose bundle](https://github.com/clevermischief/the-old-oak-opry/releases) using the [installation guide](INSTALL.md#choose-an-installation). Then choose how to run it:
+   - **Prebuilt images:** for Linux AMD64, with or without the household browser, when the release lists verified images. The bundle's verifier checks them and writes the Compose files for that exact release. See [prebuilt household image](INSTALL.md#prebuilt-household-image).
+   - **Local build:** for ARM64, or a release without published images.
 2. **Configure your environment:**
 
    ```sh
@@ -41,15 +43,29 @@ The Old Oak Opry is a private household audio bridge. It connects your media ser
    OPRY_HOME_NETWORKS=192.168.1.0/24   # Private LAN CIDR(s) allowed to reach Opry
    OPRY_HOST=opry.home.example         # Home DNS name matching your TLS certificate
    OPRY_CERT_DIR=/path/to/certs        # Directory with fullchain.pem & privkey.pem (UID 1002 readable)
-   OPRY_HTTPS_PORT=7460                # HTTPS port for devices and speaker streams
 
-   # Optional (for compose.browser.yaml and compose.speakers.yaml overlays)
-   OPRY_TZ=Etc/UTC                     # optional: timezone seen inside the household browser
-   OPRY_BROWSER_STREAMS=4              # optional: max concurrent browser playback tabs (1-12)
-   OPRY_SPEAKER_PORT=7463              # optional: plain-HTTP speaker stream port
+   # Optional, shown with their defaults
+   OPRY_HTTPS_PORT=7460                # HTTPS port for devices and speaker streams
+   OPRY_TZ=Etc/UTC                     # Time zone seen inside the household browser
+   OPRY_BROWSER_STREAMS=4              # Most titles the browser plays at once (1-12)
+   OPRY_SPEAKER_PORT=7463              # Plain-HTTP speaker stream port (compose.speakers.yaml)
    ```
 
-3. **Build and start Opry** (omit `-f compose.browser.yaml` for direct media servers only; including it downloads Google Chrome locally during the image build):
+3. **Start Opry.** For verified prebuilt images, run these commands from the extracted bundle after the verifier has written its Compose files. The `build` line downloads Google Chrome to your own host and adds it to the browser image. For direct media servers only, leave that line and `-f compose.image.browser.yaml` out.
+
+   ```sh
+   project=opry-home
+   opry_compose() {
+     docker compose --env-file household.env -p "$project" \
+       -f compose.image.yaml -f compose.image.browser.yaml "$@"
+   }
+   opry_compose build browser &&
+     opry_compose up -d --wait --no-build &&
+     opry_compose logs --no-color trunk |
+     grep 'one-time setup token' | tail -1
+   ```
+
+   For a local build, use the commands below instead. Omit `-f compose.browser.yaml` for direct media servers only. Including it downloads Google Chrome locally during the image build.
 
    ```sh
    project=opry-home
@@ -59,7 +75,7 @@ The Old Oak Opry is a private household audio bridge. It connects your media ser
      -f compose.yaml -f compose.browser.yaml logs --no-color trunk | grep 'one-time setup token' | tail -1
    ```
 
-   For an inline `compose.yaml` example, `docker run` CLI flags, and a full Required/Optional parameter table, see [Docker usage and parameters](INSTALL.md#docker-usage-and-parameters).
+   For every `household.env` setting, the service written out for Compose, and `docker run` flags, see [Docker usage and parameters](INSTALL.md#docker-usage-and-parameters).
 
 4. **Finish on your device:** Open `https://<OPRY_HOST>:7460/setup` on a phone, tablet, or computer, enter the one-time setup token, and create your first administrator account.
 5. **Try a speaker:** In **Settings**, add a **Test tone** and choose **Make an address**. Turn your speaker volume down, open the URL on any network audio player, and listen for three seconds.
@@ -69,7 +85,7 @@ See [INSTALL.md](INSTALL.md) for certificate permissions, firewall ports (HTTPS 
 
 ## Security and privacy
 
-- **Private LAN only:** Opry is built for trusted home networks with HTTPS, per-device sign-in, and role-scoped household groups (`Library`, `Integrations`, `GroupAdmin`, `SuperAdmin`).
+- **Private LAN only:** Opry is built for trusted home networks with HTTPS, per-device sign-in, household groups with **Library**, **Integrations**, and **Group admin** roles, and a **Super admin** for system settings.
 - **Memory-only live audio:** Playback audio passes through memory for less than a second and is never written to disk. Stream addresses act as bearer credentials—treat them like passwords.
 - **Isolated browser:** The optional browser runs with no LAN interface, routes outbound web traffic exclusively through a TCP-443 gateway, and lets you forget individual sites or erase profiles from any signed-in device.
 
@@ -77,7 +93,7 @@ See [INSTALL.md](INSTALL.md) for certificate permissions, firewall ports (HTTPS 
 
 - [Install & Operations Guide](INSTALL.md) — full setup, TLS, multi-profile isolation, troubleshooting, recovery, and backups
 - [Architecture](ARCHITECTURE.md) — audio pipeline, trust boundaries, storage layout, and codebase map
-- [Privacy Statement](PRIVACY.md) — zero telemetry, local data storage, log redaction, and browser isolation
+- [Privacy Statement](PRIVACY.md) — zero telemetry, local data storage, what logs leave out, and browser isolation
 - [Security Policy](SECURITY.md) — private vulnerability reporting and supported versions
 - [Release Notes](CHANGELOG.md) — version history and beta limitations
 - [Integration Versions](integrations/README.md) — how built-in integrations are versioned and updated

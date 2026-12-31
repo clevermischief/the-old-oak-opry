@@ -99,6 +99,15 @@ pub struct Caller {
 const UNKNOWN: Caller = Caller { addr: None, home: false };
 
 impl Policy {
+    /// The same home, with Opry's own machine always part of it: its command line and health
+    /// checks use the private door whatever networks the household listed.
+    #[must_use]
+    pub fn with_loopback(&self) -> Self {
+        let mut own = self.clone();
+        own.home.extend(default_home().into_iter().filter(|p| p.addr.is_loopback()));
+        own
+    }
+
     /// Works out the caller from the connection's peer and the request's forwarding headers.
     ///
     /// A trusted proxy's `X-Forwarded-For` is believed. A forwarded request from anything else

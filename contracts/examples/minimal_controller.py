@@ -83,6 +83,8 @@ class Controller(BaseHTTPRequestHandler):
         address = body.get("stream_url")
         if not isinstance(address, str) or not address.startswith(("http://", "https://")):
             return self.answer(404, {"error": "no_source"})
+        if body.get("occupancy") == "if_idle" and speaker["playing"] != "idle":
+            return self.answer(409, {"error": "in_use"})
         start(speaker, address)
         return self.answer(200, {"result": "sent"})
 

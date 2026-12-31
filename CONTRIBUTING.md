@@ -8,7 +8,8 @@ For suspected security vulnerabilities, follow the [security policy](SECURITY.md
 - `cargo-deny`
 - FFmpeg on `PATH`
 - Python 3.11+ and Node.js 22
-- On Linux (for the browser agent and WebRTC worker): `pkg-config`, OpenSSL development headers, and OpenSSH
+- On Linux: `pkg-config` and OpenSSL development headers for the Rust builds, and OpenSSH (`ssh-keygen`) for the release tests
+- Windows works for local Rust development; the browser agent compiles on Linux only
 - Optional for integration and installation fixtures: Docker with Compose v2 and OpenSSL
 
 ## Running checks
@@ -41,6 +42,16 @@ python3 scripts/check_chapters.py
 - `python3 scripts/check_music.py` and `python3 scripts/check_files.py` test against disposable media servers in Docker.
 - `python3 scripts/check_household.py` rehearses full household setup, persistent addresses, browser startup, and backup restore on temporary loopback Compose projects (run `sh scripts/build-linux.sh` and build the [disposable test browser image](browser/README.md#check-browser-input) first; pass `--install-dir /path/to/extracted-bundle` to verify a bundle).
 - See [browser/README.md](browser/README.md) for isolated browser integration fixtures.
+
+## Editing artwork
+
+Open the layered SVGs in Inkscape. Use `assets/app-icon.svg` for the installed app, `web/icon.svg` for the simplified favicon, and `assets/logo-light.svg` and `assets/logo-dark.svg` for the README. Keep the app artwork inside the central 80% diameter circle. The background fills the square.
+
+In **Layers and Objects**, keep each word editable in its own named layer. Use Trebuchet MS Bold for the logo lettering. Keep both themes aligned. Edit the diagram and its smaller record emblem in `assets/architecture.svg`.
+
+Keep the `data-fill` and `data-stroke` attributes linked to color roles in `web/tokens.css`. For interface icons, edit simple shapes within each 24 × 24 layer in `assets/ui-icons.svg`. The layer ID becomes the symbol ID in `web/icons.svg`. The page supplies the stroke.
+
+Restore all layers before saving. Run `python scripts/make_icons.py` with Inkscape on your path or set `INKSCAPE` to its executable. This refreshes the colors, manifest, and interface icons and exports the 180, 192, and 512 px PNGs. Inkscape is only needed to regenerate artwork.
 
 ## Codebase map
 

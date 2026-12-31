@@ -24,8 +24,8 @@ def check_elf(binary: bytes, arch: str) -> None:
 INPUTS = (
     "licenses/Apache-2.0.txt", "licenses/MPL-2.0.txt",
     "INSTALL.md", "LICENSE", "PRIVACY.md", "THIRD_PARTY_NOTICES.md", "SECURITY.md", "CHANGELOG.md", "integrations/README.md", "Cargo.lock",
-    "Dockerfile", ".dockerignore", "household.env.example", "compose.yaml",
-    "compose.browser.yaml", "compose.pools.yaml", "compose.speakers.yaml", "voice/render.py", "sound/README.md",
+    "Dockerfile", ".dockerignore", "household.env.example", "compose.yaml", "scripts/verify_image.py",
+    "compose.browser.yaml", "compose.pools.yaml", "compose.speakers.yaml", "compose.apps.yaml", "voice/render.py", "sound/README.md",
     "browser/Dockerfile", "browser/Dockerfile.dockerignore", "browser/policy.json", "browser/rtc/Cargo.lock",
     "browser/seccomp.json", "browser/seccomp.LICENSE", "browser/seccomp.NOTICE",
     "browser/start.sh", "browser/chromium.sh", "browser/desk.sh",
