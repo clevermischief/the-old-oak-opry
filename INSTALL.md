@@ -30,7 +30,12 @@ ssh-keygen -Y verify -f "$HOME/.ssh/opry_allowed_signers" -I opry-release \
 
 Use this path on Linux AMD64. There are two images: `the-old-oak-opry` runs Opry and the browser's internet gateway, and `the-old-oak-opry-browser` holds everything the optional household browser needs except Google Chrome. Google's terms do not allow Opry to share Chrome, so your own Docker host downloads it from Google, checks its SHA-256 and adds it in a short build step.
 
-A release that has prebuilt images lists the eight signature files below among its downloads, and its release page names each registry that holds them: [Docker Hub](https://hub.docker.com/u/clevermischief) (`hub`), [GitHub Container Registry](https://github.com/orgs/clevermischief/packages) (`ghcr`), or both. Each copy uses the same image digests. If the release page lists no signature files, the release has no images: use the local build below.
+A release that has prebuilt images lists the eight signature files below among its downloads, and its release page names each registry that holds them: Docker Hub (`hub`), GitHub Container Registry (`ghcr`), or both. Each copy uses the same image digests. If the release page lists no signature files, the release has no images: use the local build below.
+
+| Image | Docker Hub | GitHub Container Registry |
+| --- | --- | --- |
+| Opry | [`clevermischief/the-old-oak-opry`](https://hub.docker.com/r/clevermischief/the-old-oak-opry) | [`ghcr.io/clevermischief/the-old-oak-opry`](https://github.com/users/clevermischief/packages/container/package/the-old-oak-opry) |
+| Household browser base | [`clevermischief/the-old-oak-opry-browser`](https://hub.docker.com/r/clevermischief/the-old-oak-opry-browser) | [`ghcr.io/clevermischief/the-old-oak-opry-browser`](https://github.com/users/clevermischief/packages/container/package/the-old-oak-opry-browser) |
 
 Start with the verified AMD64 bundle above. Install Python 3.11 or newer, [ORAS](https://oras.land/) 1.5.0 and [Cosign](https://github.com/sigstore/cosign/releases/tag/v3.1.7) 3.1.7 on the host. Download these eight files from the **same release** into a separate directory such as `$HOME/opry-0.1.1-signatures`.
 

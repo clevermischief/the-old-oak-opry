@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Added direct links to each Docker image on Docker Hub and the GitHub Container Registry, and corrected a GitHub packages link that did not open.
+
 ## 0.1.1 — household image beta
 
 - Added a verified, digest-pinned Docker Compose installation for direct media servers on Linux AMD64. See the [installation guide](INSTALL.md#prebuilt-household-image) for verification, source, notices and the software bill of materials. The release page names each registry that holds the image.

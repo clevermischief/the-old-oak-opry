@@ -26,6 +26,17 @@ The Old Oak Opry is a private household audio bridge. It connects your media ser
 - A private home network with a trusted HTTPS certificate for your host's home DNS name.
 - A phone, tablet, or computer on the same home network for setup and everyday control.
 
+## Docker images
+
+Prebuilt images for Linux AMD64 are on two registries, with the same contents on both:
+
+| Image | Docker Hub | GitHub Container Registry |
+| --- | --- | --- |
+| Opry | [`clevermischief/the-old-oak-opry`](https://hub.docker.com/r/clevermischief/the-old-oak-opry) | [`ghcr.io/clevermischief/the-old-oak-opry`](https://github.com/users/clevermischief/packages/container/package/the-old-oak-opry) |
+| Household browser base | [`clevermischief/the-old-oak-opry-browser`](https://hub.docker.com/r/clevermischief/the-old-oak-opry-browser) | [`ghcr.io/clevermischief/the-old-oak-opry-browser`](https://github.com/users/clevermischief/packages/container/package/the-old-oak-opry-browser) |
+
+The [website](https://theoldoakopry.com/guides/getting-started/#docker-usage-and-parameters) and [INSTALL.md](INSTALL.md#docker-usage-and-parameters) have the Docker Compose files and settings. The browser base needs the release bundle, because your own Docker host adds Google Chrome to it.
+
 ## Quick start
 
 1. **Download and verify** a [Linux Compose bundle](https://github.com/clevermischief/the-old-oak-opry/releases) using the [installation guide](INSTALL.md#choose-an-installation). Then choose how to run it:
